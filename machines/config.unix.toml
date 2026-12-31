@@ -1,6 +1,8 @@
 # macOS and Ubuntu: connect your zsh files to dev-setup.
 [dotfiles]
 "~/.zshenv" = { mode = "track" }
+"~/.config/mise/mise.lock" = { mode = "track" }
+"~/.config/mise/locks" = { mode = "track" }
 "~/.zprofile" = { mode = "track" }
 "~/.zshrc" = { mode = "track" }
 "~/.config/zellij/config.kdl" = { mode = "track" }
