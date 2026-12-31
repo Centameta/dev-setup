@@ -12,6 +12,8 @@ default_shell "zsh"
 scroll_buffer_size 50000
 show_startup_tips false
 show_release_notes false
+// Its first-run questions: the keys are set above, and setup adds the app itself.
+show_setup_screen false
 
 theme "catppuccin-mocha"
 

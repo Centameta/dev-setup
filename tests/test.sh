@@ -102,6 +102,14 @@ check "prompt shows the folder" in_shell 'cd ~/.config && starship prompt | grep
 check "prompt hides the machine name here" in_shell "machine=$machine; "'! starship prompt | grep -q "$machine"'
 check "prompt shows the machine name over SSH" in_shell "machine=$machine; "'SSH_CONNECTION="a b c d" starship prompt | grep -q "$machine"'
 check "Zellij accepts its settings" in_shell 'out="$(zellij setup --check)"; echo "$out"; ! grep -qi "error" <<<"$out" && grep -q "Well defined" <<<"$out"'
+check "Zellij asks nothing on its first start" in_shell '
+  export ZELLIJ_DESKTOP_INTEGRATION=on
+  zellij attach --create-background first
+  sleep 5
+  out="$(zellij --session first action dump-layout)"
+  zellij kill-session first
+  echo "$out"
+  grep -q "^layout" <<<"$out" && ! grep -q is_setup_wizard <<<"$out"'
 check "a Zellij pane opens the right shell" in_shell '
   out="$HOME/dev-setup-pane"
   zellij attach --create-background test
@@ -134,6 +142,8 @@ check "new projects don't learn a sign-in" bash -c '! grep -q @ "$HOME/.config/d
 after="$(settings)"
 echo 'export ADDED_LATER=1' >>"$HOME/$rc"
 with_line="$(settings)"
+# Zellij's own settings screen can rewrite its file. The next run puts ours back.
+in_shell 'zellij setup --keybinding-preset default'
 second="$(./setup --yes "$@" 2>&1)" || {
   echo "$second"
   exit 1
