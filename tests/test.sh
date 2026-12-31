@@ -102,6 +102,20 @@ check "prompt shows the folder" in_shell 'cd ~/.config && starship prompt | grep
 check "prompt hides the machine name here" in_shell "machine=$machine; "'! starship prompt | grep -q "$machine"'
 check "prompt shows the machine name over SSH" in_shell "machine=$machine; "'SSH_CONNECTION="a b c d" starship prompt | grep -q "$machine"'
 check "Zellij accepts its settings" in_shell 'out="$(zellij setup --check)"; echo "$out"; ! grep -qi "error" <<<"$out" && grep -q "Well defined" <<<"$out"'
+check "a Zellij pane opens the right shell" in_shell '
+  out="$HOME/dev-setup-pane"
+  zellij attach --create-background test
+  for i in 1 2 3 4 5 6; do
+    sleep 2
+    zellij --session test action write-chars --pane-id terminal_0 "echo \"\${ZSH_VERSION:+zsh}\${BASH_VERSION:+bash} \$STARSHIP_SHELL\" >~/dev-setup-pane"
+    zellij --session test action write --pane-id terminal_0 13
+    sleep 1
+    [ -s "$out" ] && break
+  done
+  cat "$out"
+  zellij kill-session test
+  if [ -n "${ZSH_VERSION:-}" ]; then shell=zsh; else shell=bash; fi
+  grep -qx "$shell $shell" "$out" && rm "$out"'
 check "old shell lines are set aside" in_shell "[ -z \"\${OLD_SETTING:-}\" ] && grep -q OLD_SETTING ~/.local/share/dev-setup/previous/$rc"
 if [ "$os" != linux ] || [ -n "${DISPLAY:-}" ]; then
   check "your own VS Code settings stay" grep -q 'a comment' "$code_settings"
