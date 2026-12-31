@@ -5,7 +5,7 @@
 keybinds preset="unlock-first"
 
 {% if os() == "windows" -%}
-default_shell "pwsh"
+default_shell "{{ env.DEV_SETUP_BASH }}"
 {% else -%}
 default_shell "zsh"
 {% endif -%}

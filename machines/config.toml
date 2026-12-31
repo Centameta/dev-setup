@@ -1,5 +1,5 @@
-# What a machine gets. Used only while ./setup or setup.ps1 runs.
-# Preview any change with: ./setup preview   (Windows: .\setup.cmd preview)
+# What a machine gets. Used only while ./setup runs.
+# Preview any change with: ./setup preview
 min_version = "2026.12.0"
 
 # --- System packages and apps -------------------------------------------------
@@ -20,7 +20,6 @@ adopt = true # keep an app that is already installed instead of replacing it
 "apt:pkg-config" = "latest"
 "apt:libssl-dev" = "latest"
 "winget:Git.Git" = "latest"
-"winget:Microsoft.PowerShell" = "latest"
 
 # --- Zsh plugins, fixed to one reviewed commit --------------------------------
 
@@ -28,7 +27,7 @@ adopt = true # keep an app that is already installed instead of replacing it
 "~/.local/share/dev-setup/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git", ref = "e52ee8ca55bcc56a17c828767a3f98f22a68d4eb" }  # v0.7.1
 "~/.local/share/dev-setup/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git", ref = "db085e4661f6aafd24e5acb5b2e17e4dd5dddf3e" }  # 0.8.0
 
-# --- Login shell (skipped on Windows, which uses PowerShell 7) ----------------
+# --- Login shell (skipped on Windows, which uses Git Bash) --------------------
 
 [bootstrap.user]
 login_shell = "zsh"
@@ -41,7 +40,7 @@ login_shell = "zsh"
 "~/.config/mise/conf.d/dev-setup-tools.toml" = { source = "conf.d/tools.toml", mode = "copy" }
 "~/.config/mise/conf.d/dev-setup-languages.toml" = { source = "conf.d/languages.toml", mode = "copy" }
 "~/.config/dev-setup/starship.toml" = { source = "../terminal/starship.toml", mode = "copy" }
-"~/.config/dev-setup/aliases.txt" = { source = "../terminal/aliases.txt", mode = "copy" }
+"~/.config/dev-setup/common.sh" = { source = "../terminal/common.sh", mode = "copy" }
 "~/.config/dev-setup/gitconfig" = { source = "../terminal/gitconfig", mode = "copy" }
 
 # "track" lets undo put these back exactly as they were.
@@ -49,6 +48,7 @@ login_shell = "zsh"
 "~/.config/mise/conf.d" = { mode = "track" }
 "~/.config/git/ignore" = { mode = "track" }
 "~/.gitconfig" = { mode = "track" }
+"~/.ssh/config" = { mode = "track" }
 
 "~/.gitconfig/dev-setup" = { line = "[include] path = ~/.config/dev-setup/gitconfig", position = "prepend" }
 "~/.config/git/ignore/dev-setup" = { block = """
@@ -59,6 +59,14 @@ Thumbs.db
 .env.*
 !.env.example
 mise.local.toml
+""" }
+"~/.ssh/config/dev-setup" = { block = """
+Host *
+  AddKeysToAgent yes
+  IgnoreUnknown UseKeychain
+  UseKeychain yes
+  HashKnownHosts yes
+  ServerAliveInterval 60
 """ }
 
 [dotfiles."~/.config/dev-setup/path.zsh"]
@@ -71,8 +79,8 @@ source = "../terminal/shell.zsh"
 mode = "copy"
 variants = [{ os = "macos" }, { os = "linux" }]
 
-[dotfiles."~/.config/dev-setup/shell.ps1"]
-source = "../terminal/shell.ps1"
+[dotfiles."~/.config/dev-setup/shell.bash"]
+source = "../terminal/shell.bash"
 mode = "copy"
 variants = [{ os = "windows" }]
 

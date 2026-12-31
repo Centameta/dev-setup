@@ -1,0 +1,7 @@
+# Windows: connect your Git Bash files to dev-setup.
+[dotfiles]
+"~/.bash_profile" = { mode = "track" }
+"~/.bashrc" = { mode = "track" }
+"~/AppData/Roaming/Zellij/config/config.kdl" = { mode = "track" }
+"~/.bash_profile/dev-setup" = { block = 'if [ -r ~/.bashrc ]; then source ~/.bashrc; fi' }
+"~/.bashrc/dev-setup" = { block = 'source ~/.config/dev-setup/shell.bash' }

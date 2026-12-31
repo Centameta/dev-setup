@@ -11,7 +11,7 @@
   "telemetry.telemetryLevel": "off",
   "terminal.integrated.defaultProfile.linux": "zsh",
   "terminal.integrated.defaultProfile.osx": "zsh",
-  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.defaultProfile.windows": "Git Bash",
   "window.autoDetectColorScheme": true,
   "[markdown]": { "files.trimTrailingWhitespace": false },
   "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" }
