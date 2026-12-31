@@ -2,31 +2,103 @@
 _min_copier_version: "9.0.0"
 _subdirectory: templates/starter
 _message_after_copy: |
-  {{ project_name }} is ready. Next: mise trust && mise install && mise run check
+  {{ project_name }} is ready.
+  {%- if place == 'docker' %} Open it in VS Code and choose "Reopen in Container". Docker must be running.
+  {%- else %} Next: mise trust && mise install && mise run check
+  {%- endif %}
 
+# Enter takes the default. A project that exists already goes through its own answers.
+setup:
+  type: str
+  help: How do you want to set up the project?
+  choices:
+    "Default: a Rust app on this machine, Apache 2.0 license, checks on GitHub": default
+    "Custom: choose each of these": custom
+  default: "{{ 'custom' if project_name is defined else 'default' }}"
+
+# The folder's name. Asked only when an existing project is updated.
 project_name:
   type: str
   help: What is the project called?
   default: "{{ _copier_conf.dst_path.name }}"
+  when: "{{ project_name is defined }}"
 
 description:
   type: str
   help: What does it do, in one sentence?
   default: "To be written."
+  when: "{{ description is defined }}"
 
-language:
+# "language" is what the first version of this starter asked.
+languages:
   type: str
-  help: Which language is it mostly written in?
+  multiselect: true
+  help: Which languages? Space picks one, and you can pick several or none.
   choices:
-    None of these: none
-    Python: python
     Rust: rust
+    Python: python
+    TypeScript: typescript
     C or C++: cpp
-    TypeScript: node
-  default: none
+  default: >-
+    {{ ['rust'] if language is not defined else [] if language == 'none'
+    else ['typescript'] if language == 'node' else [language] }}
+  when: "{{ setup == 'custom' }}"
 
-# The name in the form that package files accept.
-slug:
+place:
+  type: str
+  help: Where does it run while you work on it?
+  choices:
+    On this machine: machine
+    In a Docker container, opened by VS Code: docker
+  default: machine
+  when: "{{ setup == 'custom' }}"
+
+license:
+  type: str
+  help: Which license?
+  choices:
+    "Apache 2.0: anyone may use it, and it covers patents": apache
+    "MIT: anyone may use it, in fewer words": mit
+    "Private: no license, nobody else may use it": private
+  default: "{{ 'private' if language is defined else 'apache' }}"
+  when: "{{ setup == 'custom' }}"
+
+kind:
+  type: str
+  help: What are you making?
+  choices:
+    An app that you run: app
+    A library that other code uses: library
+  default: app
+  when: "{{ setup == 'custom' }}"
+
+checks:
+  type: str
+  help: Where do the checks run?
+  choices:
+    On GitHub for every pull request, and on your machine: github
+    Only on your machine: local
+  default: github
+  when: "{{ setup == 'custom' }}"
+
+# Worked out from the answers, never asked.
+slug: # the name in the form that package files accept
   type: str
   when: false
   default: "{{ ('app-' ~ project_name if not project_name[:1].isalpha() else project_name) | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') }}"
+rust_dir: # one language sits at the top of the project, several get a folder each
+  type: str
+  when: false
+  default: "{{ 'rust' if languages | length > 1 else '.' }}"
+python_dir:
+  type: str
+  when: false
+  default: "{{ 'python' if languages | length > 1 else '.' }}"
+ts_dir:
+  type: str
+  when: false
+  default: "{{ 'typescript' if languages | length > 1 else '.' }}"
+cpp_dir:
+  type: str
+  when: false
+  default: "{{ 'cpp' if languages | length > 1 else '.' }}"

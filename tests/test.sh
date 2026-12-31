@@ -157,13 +157,43 @@ check "lines added later stay" grep -q ADDED_LATER "$HOME/$rc"
 
 project=/tmp/dev-setup-project
 rm -rf /tmp/dev-setup-project
-for language in none python rust cpp node; do
-  check "a new $language project passes its own checks" in_shell "
+# new_project <name> [answer]...: the same as choosing Custom with these answers.
+new_project() {
+  local name="$1" answers="" answer
+  shift
+  for answer in "$@"; do answers="$answers -d '$answer'"; done
+  in_shell "
     set -e
-    copier copy --defaults --vcs-ref HEAD -d language=$language '$repo' $project/$language
-    cd $project/$language
-    git init -q && git add . && mise trust -q && mise install -q && mise run check"
+    copier copy --defaults --vcs-ref HEAD $answers '$repo' $project/$name
+    cd $project/$name
+    git init -q && git add . && mise trust -q"
+}
+passes() { in_shell "cd $project/$1 && mise install -q && mise run check"; }
+every='languages=[rust, python, typescript, cpp]'
+check "Enter makes a new project" new_project default
+check "it is a Rust app under Apache 2.0, with a check on GitHub" \
+  bash -c "cd $project/default && grep -q 'Apache License' LICENSE && test -f src/main.rs && test -f .github/workflows/check.yml && ! test -e .devcontainer"
+check "it passes its own checks" passes default
+check "an app in every language" new_project apps setup=custom "$every" license=mit
+check "it passes its own checks" passes apps
+check "a library in every language" new_project libraries setup=custom "$every" kind=library checks=local
+check "it passes its own checks" passes libraries
+check "a private project without a language" new_project none setup=custom 'languages=[]' license=private checks=local
+check "it has no license and no check on GitHub" bash -c "cd $project/none && ! test -e LICENSE && ! test -e .github/workflows"
+check "it passes its own checks" passes none
+# The Python and TypeScript library files differ when they sit at the top.
+for language in python typescript; do
+  check "a $language library" new_project "$language" setup=custom "languages=[$language]" kind=library
+  check "it passes its own checks" passes "$language"
 done
+if [ "$os" = linux ] && docker info >/dev/null 2>&1; then
+  check "a project that runs in a container" new_project container setup=custom 'languages=[rust, python]' place=docker
+  check "it passes its own checks inside the container" in_shell "
+    set -e
+    cd $project/container
+    npx -y @devcontainers/cli@0.93.0 up --workspace-folder . --remote-env MISE_GITHUB_TOKEN=${MISE_GITHUB_TOKEN:-}
+    npx -y @devcontainers/cli@0.93.0 exec --workspace-folder . mise run check"
+fi
 check "a secret can't be committed" in_shell "
   cd $project/none && prek install -q && git config user.email t@example.com
   printf 'key = \"%s%s\"\n' ghp_ 'A7bC9dE2fG4hI6jK8lM0nO1pQ3rS5tU7vW9x' > leak.txt

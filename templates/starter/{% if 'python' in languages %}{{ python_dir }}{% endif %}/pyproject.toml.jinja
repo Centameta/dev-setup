@@ -3,13 +3,26 @@ name = "{{ slug }}"
 version = "0.1.0"
 description = {{ description | tojson }}
 requires-python = ">=3.14"
+{%- if license == 'private' %}
+classifiers = ["Private :: Do Not Upload"]
+{%- else %}
+license = "{{ {'apache': 'Apache-2.0', 'mit': 'MIT'}[license] }}"
+{%- endif %}
 dependencies = []
 
 [dependency-groups]
 dev = ["pytest>=9.2", "ruff==0.17.8", "ty==1.5.0"]
 
+{% if kind == 'library' -%}
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+{% endif -%}
 [tool.uv]
+{%- if kind == 'app' %}
 package = false
+{%- endif %}
 add-bounds = "exact"
 
 [tool.ruff]
@@ -30,4 +43,6 @@ root = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+{%- if kind == 'app' %}
 pythonpath = ["src"]
+{%- endif %}

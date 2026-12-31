@@ -2,13 +2,26 @@
   "name": "{{ slug }}",
   "version": "0.1.0",
   "description": {{ description | tojson }},
+  "license": "{{ {'apache': 'Apache-2.0', 'mit': 'MIT', 'private': 'UNLICENSED'}[license] }}",
   "private": true,
   "type": "module",
+{%- if kind == 'library' %}
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+{%- endif %}
   "engines": {
     "node": ">=26"
   },
   "scripts": {
+{%- if kind == 'app' %}
     "start": "node src/main.ts",
+{%- else %}
+    "build": "tsc --project tsconfig.build.json",
+{%- endif %}
+    "lint": "biome check --write --error-on-warnings",
     "types": "tsc",
     "test": "node --test"
   },

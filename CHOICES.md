@@ -18,6 +18,8 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 | Secrets | `.env` ignored everywhere, [Betterleaks](https://github.com/betterleaks/betterleaks) (MIT) | Gitleaks' own author moved work there and only fixes security problems in Gitleaks. | `templates/starter/` |
 | Checks before commits | [prek](https://github.com/j178/prek) (MIT) | One fast file that reads the common pre-commit format, so its many ready checks work. | `templates/starter/` |
 | Project starter | [Copier](https://github.com/copier-org/copier) (MIT) | Copies only the starter and can bring later improvements into old projects. GitHub's template button can't do either. | `copier.yml`, `templates/` |
+| Work in a container | [Dev Containers](https://containers.dev) (open standard, MIT tools), when you choose it | VS Code, GitHub and other editors open the same file. The container gets its tools from the project's `mise.toml`, so there is one list. It isn't the default, because the tools already have fixed versions and work faster outside. You install Docker yourself: Docker Desktop has its own license. | `templates/starter/` |
+| Ignore files | A short version of [GitHub's collection](https://github.com/github/gitignore) (CC0) | Only the parts for the languages you pick. | `templates/starter/.gitignore.jinja` |
 | Checks for Python | [ruff](https://github.com/astral-sh/ruff), [ty](https://github.com/astral-sh/ty), [pytest](https://github.com/pytest-dev/pytest) (all MIT) | Two fast tools replace Black, isort, flake8 and mypy. They also stop SQL built from text, hidden errors, calls without a time limit and functions without types. | `templates/starter/` |
 | Checks for TypeScript | [Biome](https://github.com/biomejs/biome) (MIT or Apache 2.0), the TypeScript compiler, Node's own test runner | One tool instead of Prettier and ESLint. It also stops `any` and promises nobody waits for. | `templates/starter/` |
 | Checks for C++ | clang-format, CMake presets, Ninja | One command builds with every warning as an error, then tests. The editor reads the same build. | `templates/starter/` |
@@ -32,7 +34,6 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 - **Oh My Posh:** as capable as Starship. Starship needs less configuration for the same prompt.
 - **PowerShell 7, and zsh from MSYS2, on Windows:** PowerShell worked in our tests but is a second set of commands and settings. MSYS2 is a second Unix layer beside Git Bash, with its own home folder.
 - **NixOS:** the fixed versions and the one command already make machines the same, on systems you don't have to replace.
-- **A container per project:** each project already names its exact tools. For a separate place to work, run `./setup --no-desktop` in an Ubuntu container.
 - **Written style rules per language:** the checks above enforce them, so nobody has to remember them. `rules/agents.md`, and `rules/rust.md` for Rust, hold only what a tool can't check.
 - **A `development` branch, change log and contributing guide in every project:** one protected `main`, small pull requests and GitHub's own release notes do the same with less to keep up.
 - **A plugin manager, Oh My Zsh:** too much for two plugins.

@@ -1,20 +1,95 @@
+# Based on GitHub's collection, https://github.com/github/gitignore (CC0),
+# without the parts that this project has no tool for.
+
+# Settings and secrets of one machine
 .env
 .env.*
 !.env.example
 mise.local.toml
+*.pem
+*.key
+
+# Left behind by systems and editors
+.DS_Store
+._*
+Thumbs.db
+[Dd]esktop.ini
+*.lnk
+.idea/
+*.iml
+*.swp
+*~
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Logs and scratch files
 *.log
-{%- if language == 'python' %}
+*.pid
+*.tmp
+*.bak
+.cache/
+{%- if 'rust' in languages %}
+
+# Rust
+target/
+*.rs.bk
+*.pdb
+mutants.out*/
+rustc-ice-*.txt
+{%- endif %}
+{%- if 'python' in languages %}
+
+# Python
 __pycache__/
+*.py[cod]
+*.so
 .venv/
+venv/
+build/
+dist/
+*.egg-info/
 .pytest_cache/
 .ruff_cache/
-dist/
-{%- elif language == 'rust' %}
-target/
-{%- elif language == 'cpp' %}
-build/
-.cache/
-{%- elif language == 'node' %}
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+{%- endif %}
+{%- if 'typescript' in languages %}
+
+# TypeScript
 node_modules/
 dist/
+out/
+coverage/
+*.tsbuildinfo
+*.tgz
+npm-debug.log*
+.vite/
+.next/
+{%- endif %}
+{%- if 'cpp' in languages %}
+
+# C and C++
+build/
+build-*/
+cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.elf
+*.map
+*.pdb
 {%- endif %}

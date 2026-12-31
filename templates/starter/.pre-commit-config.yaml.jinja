@@ -1,4 +1,9 @@
-# Checks that run before each commit and in CI.
+{%- if checks == 'github' -%}
+# Checks that run before each commit and on GitHub.
+{%- else -%}
+# Checks that run before each commit{{ ". The tests run before each push" if languages }}.
+default_install_hook_types: [pre-commit, pre-push]
+{%- endif %}
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -20,7 +25,16 @@ repos:
         entry: betterleaks fs --redact .
         language: system
         pass_filenames: false
-{%- if language == 'python' %}
+{%- if checks == 'local' and languages %}
+      - id: tests
+        name: tests
+        entry: mise run test
+        language: system
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false
+{%- endif %}
+{%- if 'python' in languages %}
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.8
     hooks:
@@ -30,45 +44,48 @@ repos:
   - repo: local
     hooks:
       - id: ty
-        name: types
-        entry: uv run ty check
+        name: Python types
+        entry: uv run --directory {{ python_dir }} ty check
         language: system
         types: [python]
         pass_filenames: false
-{%- elif language == 'rust' %}
+{%- endif %}
+{%- if 'rust' in languages %}
   - repo: local
     hooks:
       - id: cargo-fmt
         name: cargo fmt
-        entry: cargo fmt --all --check
+        entry: cargo fmt --manifest-path {{ '' if rust_dir == '.' else rust_dir ~ '/' }}Cargo.toml --all --check
         language: system
         types: [rust]
         pass_filenames: false
       - id: cargo-clippy
         name: cargo clippy
-        entry: cargo clippy --all-targets -- -D warnings
+        entry: cargo clippy --manifest-path {{ '' if rust_dir == '.' else rust_dir ~ '/' }}Cargo.toml --all-targets -- -D warnings
         language: system
         types: [rust]
         pass_filenames: false
-{%- elif language == 'cpp' %}
+{%- endif %}
+{%- if 'typescript' in languages %}
+  - repo: local
+    hooks:
+      - id: biome
+        name: TypeScript format and lint
+        entry: npm run --silent --prefix {{ ts_dir }} lint
+        language: system
+        types_or: [javascript, jsx, ts, tsx, json]
+        pass_filenames: false
+      - id: tsc
+        name: TypeScript types
+        entry: npm run --silent --prefix {{ ts_dir }} types
+        language: system
+        types_or: [ts, tsx]
+        pass_filenames: false
+{%- endif %}
+{%- if 'cpp' in languages %}
   - repo: https://github.com/pre-commit/mirrors-clang-format
     rev: v23.1.8
     hooks:
       - id: clang-format
         types_or: [c, c++]
-{%- elif language == 'node' %}
-  - repo: local
-    hooks:
-      - id: biome
-        name: format and lint
-        entry: npx biome check --write --error-on-warnings --no-errors-on-unmatched
-        language: system
-        types_or: [javascript, jsx, ts, tsx, json, css]
-        exclude: ^package-lock\.json$
-      - id: tsc
-        name: types
-        entry: npm run --silent types
-        language: system
-        types_or: [ts, tsx]
-        pass_filenames: false
 {%- endif %}

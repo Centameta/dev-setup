@@ -3,7 +3,10 @@ name = "{{ slug }}"
 version = "0.1.0"
 edition = "2024"
 description = {{ description | tojson }}
-publish = false
+{%- if license != 'private' %}
+license = "{{ {'apache': 'Apache-2.0', 'mit': 'MIT'}[license] }}"
+{%- endif %}
+publish = false # remove this line to publish it
 
 [dependencies]
 

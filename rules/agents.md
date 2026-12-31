@@ -37,6 +37,7 @@ habit; what the owner asks for in the task wins over both.
 - Read your whole diff once as a stranger would, against each thing the task asked for.
 - Report what you ran and what it printed. Say plainly what you did not test.
 - Update the README when a command, setting or behaviour in it changed.
+- Keep the README's folder list right: change it in the same pull request that adds, moves or removes a top-level folder.
 
 ### Commits and pull requests
 

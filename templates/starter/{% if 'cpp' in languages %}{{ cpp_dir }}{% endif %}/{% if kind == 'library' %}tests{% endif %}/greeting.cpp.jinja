@@ -1,0 +1,11 @@
+#include "{{ slug }}/greeting.hpp"
+
+#include <iostream>
+
+int main() {
+  if (greeting("Ada") != "Hello, Ada!") {
+    std::cerr << "greeting is wrong\n";
+    return 1;
+  }
+  return 0;
+}

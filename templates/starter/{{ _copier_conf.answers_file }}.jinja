@@ -1,2 +1,3 @@
 # Written by Copier. "copier update" reads it to bring in newer versions of the starter.
-{{ _copier_answers|to_nice_yaml -}}
+# Every choice is written down, so a new default in the starter changes nothing here.
+{{ dict(_copier_answers, setup='custom', project_name=project_name, description=description, languages=languages, place=place, license=license, kind=kind, checks=checks) | to_nice_yaml -}}

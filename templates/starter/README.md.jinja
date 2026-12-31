@@ -1,19 +1,59 @@
+{%- set many = languages | length > 1 -%}
 # {{ project_name }}
 
 {{ description }}
 
 ## Start
-
+{% if place == 'docker' %}
+You need Docker and VS Code. Open this folder in VS Code and choose **Reopen in Container**. The first start gets the tools. Then, in VS Code's terminal:
+{% endif %}
 ```sh
+{%- if place == 'machine' %}
 mise trust && mise install   # the tools this project needs
 prek install                 # run the checks before each commit
+{%- endif %}
 mise run check               # run the checks now
 ```
-{%- if language in ['python', 'rust', 'node'] %}
+{%- if languages | reject('equalto', 'cpp') | list %}
 
-Commit `{{ {'python': 'uv.lock', 'rust': 'Cargo.lock', 'node': 'package-lock.json'}[language] }}` too. It keeps every package at the same version for everyone.
+Commit the lock files too ({{ languages | reject('equalto', 'cpp') | map('extract', {'rust': '`Cargo.lock`', 'python': '`uv.lock`', 'typescript': '`package-lock.json`'}) | join(', ') }}). They keep every package at the same version for everyone.
+{%- endif %}
+{%- if checks == 'local' %}
+
+The checks run on your machine only: before each commit{{ ", and the tests before each push" if languages }}.
 {%- endif %}
 
 ## Settings
 
 Copy `.env.example` to `.env` and fill it in. Git never sees `.env`.
+
+## What's inside
+
+| Folder | Holds |
+| --- | --- |
+{%- if many %}
+{%- for l in languages %}
+| `{{ l }}/` | The {{ {'rust': 'Rust', 'python': 'Python', 'typescript': 'TypeScript', 'cpp': 'C and C++'}[l] }} part: its code in `src/`{{ ', its tests in `tests/`' if l in ['python', 'typescript'] or (l == 'cpp' and kind == 'library') }} |
+{%- endfor %}
+{%- elif languages %}
+| `src/` | The code{{ ', with its tests beside it' if 'rust' in languages }} |
+{%- if 'cpp' in languages and kind == 'library' %}
+| `include/` | What other code includes |
+{%- endif %}
+{%- if 'python' in languages or 'typescript' in languages or ('cpp' in languages and kind == 'library') %}
+| `tests/` | The tests |
+{%- endif %}
+{%- endif %}
+{%- if place == 'docker' %}
+| `.devcontainer/` | The container the project runs in |
+{%- endif %}
+| `.github/` | Issue and pull request forms{{ ', and the check for every pull request' if checks == 'github' }} |
+| `.vscode/` | The VS Code extensions this project uses |
+
+## License
+
+{% if license == 'private' -%}
+Private. Nobody else may use, copy or share it.
+{%- else -%}
+{{ {'apache': 'Apache 2.0', 'mit': 'MIT'}[license] }}, see [LICENSE](LICENSE).
+{%- endif %}

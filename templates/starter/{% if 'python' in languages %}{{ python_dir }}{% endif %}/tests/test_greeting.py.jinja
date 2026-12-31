@@ -1,0 +1,5 @@
+from {{ 'main' if kind == 'app' else slug | replace('-', '_') }} import greeting
+
+
+def test_greeting() -> None:
+    assert greeting("Ada") == "Hello, Ada!"

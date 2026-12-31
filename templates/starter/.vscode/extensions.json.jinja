@@ -1,0 +1,7 @@
+{%- set list = ["editorconfig.editorconfig", "tamasfe.even-better-toml"] -%}
+{%- if 'rust' in languages %}{% set list = list + ["rust-lang.rust-analyzer"] %}{% endif -%}
+{%- if 'python' in languages %}{% set list = list + ["ms-python.python", "charliermarsh.ruff"] %}{% endif -%}
+{%- if 'typescript' in languages %}{% set list = list + ["biomejs.biome"] %}{% endif -%}
+{%- if 'cpp' in languages %}{% set list = list + ["llvm-vs-code-extensions.vscode-clangd"] %}{% endif -%}
+{%- if place == 'docker' %}{% set list = list + ["ms-vscode-remote.remote-containers"] %}{% endif -%}
+{{ {"recommendations": list} | to_nice_json(indent=2) }}

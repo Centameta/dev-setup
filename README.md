@@ -42,9 +42,10 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 - **VS Code's terminal** looks and works the same. Zellij doesn't start in it by itself, because VS Code has its own tabs and panes. Type `zellij` there to open a session.
 - **Search history:** `Ctrl+R`. **Find a file:** `Ctrl+T`. **Accept a grey suggestion** (macOS and Ubuntu): Right arrow.
 - **Short commands:** `gs` status, `ga` add, `gc` commit, `gd` diff, `gl` log, `gp` push, `gu` pull, `mkcd` make a folder and enter it.
-- **New project:** `new-project my-app` copies the starter, asks for a name and language, and turns on the checks. `mise run check` formats, finds common mistakes, checks types and runs the tests, for Python, Rust, C++ and TypeScript.
+- **New project:** `new-project my-app` asks one question. Press Enter for a Rust app on your machine, with the Apache 2.0 license and checks on GitHub. Pick Custom to choose the languages, this machine or a Docker container, the license, app or library, and where the checks run.
+- **Every new project has** formatting and checks before each commit, ignore files, a README with a folder list, rules for people and agents, and the VS Code extensions to use. `mise run check` formats, finds common mistakes, checks types and runs the tests.
 - **Find a bug step by step:** press `F5` in VS Code on a Python, JavaScript or TypeScript file. No setup file is needed in the project.
-- **Later improvements:** `copier update` in a project brings in what changed in the starter.
+- **Later improvements:** `copier update` in a project brings in what changed in the starter. It shows your earlier answers, so press Enter to keep them.
 
 ## Make it yours
 

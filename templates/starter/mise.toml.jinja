@@ -2,44 +2,62 @@
 [tools]
 prek = "0.6.2"
 betterleaks = "2.0.3"
-{%- if language == 'python' %}
+{%- if 'rust' in languages %}
+rust = { version = "1.101.0", components = "rustfmt,clippy" }
+{%- endif %}
+{%- if 'python' in languages %}
 python = "3.14"
 uv = "0.14.0"
-{%- elif language == 'rust' %}
-rust = { version = "1.101.0", components = "rustfmt,clippy" }
-{%- elif language == 'node' %}
+{%- endif %}
+{%- if 'typescript' in languages %}
 node = "26"
-{%- elif language == 'cpp' %}
+{%- endif %}
+{%- if 'cpp' in languages %}
 cmake = "4.5.2"
 ninja = "1.13.2"
 {%- endif %}
 
-{% if language == 'node' -%}
+[tasks.check]
+description = "Run every check on every file{{ ', then the tests' if languages }}"
+{%- if 'typescript' in languages %}
+depends = ["deps"]
+{%- endif %}
+run = {{ '["prek run --all-files", "mise run test"]' if languages else '"prek run --all-files"' }}
+{%- if languages %}
+
+[tasks.test]
+description = "Run the tests"
+depends = [{% for l in languages %}"test-{{ l }}"{{ ', ' if not loop.last }}{% endfor %}]
+{%- endif %}
+{%- if 'rust' in languages %}
+
+[tasks.test-rust]
+dir = "{{ rust_dir }}"
+run = "cargo test --quiet"
+{%- endif %}
+{%- if 'python' in languages %}
+
+[tasks.test-python]
+dir = "{{ python_dir }}"
+run = "uv run pytest --quiet"
+{%- endif %}
+{%- if 'typescript' in languages %}
+
 [tasks.deps]
-description = "Get the packages"
+description = "Get the TypeScript packages"
+dir = "{{ ts_dir }}"
 run = "npm install --no-audit --no-fund"
 sources = ["package.json", "package-lock.json"]
 outputs = ["node_modules/.package-lock.json"]
 
-{% endif -%}
-{% if language != 'none' -%}
-[tasks.test]
-description = "Run the tests"
-{%- if language == 'python' %}
-run = "uv run pytest --quiet"
-{%- elif language == 'rust' %}
-run = "cargo test --quiet"
-{%- elif language == 'cpp' %}
-run = "cmake --workflow --preset dev"
-{%- elif language == 'node' %}
+[tasks.test-typescript]
 depends = ["deps"]
+dir = "{{ ts_dir }}"
 run = "npm test"
 {%- endif %}
+{%- if 'cpp' in languages %}
 
-{% endif -%}
-[tasks.check]
-description = "Run every check on every file{{ ', then the tests' if language != 'none' }}"
-{%- if language == 'node' %}
-depends = ["deps"]
+[tasks.test-cpp]
+dir = "{{ cpp_dir }}"
+run = "cmake --workflow --preset dev"
 {%- endif %}
-run = {{ '["prek run --all-files", "mise run test"]' if language != 'none' else '"prek run --all-files"' }}

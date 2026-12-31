@@ -1,0 +1,15 @@
+{%- set list = ["editorconfig.editorconfig", "tamasfe.even-better-toml"] -%}
+{%- if 'rust' in languages %}{% set list = list + ["rust-lang.rust-analyzer"] %}{% endif -%}
+{%- if 'python' in languages %}{% set list = list + ["ms-python.python", "charliermarsh.ruff"] %}{% endif -%}
+{%- if 'typescript' in languages %}{% set list = list + ["biomejs.biome"] %}{% endif -%}
+{%- if 'cpp' in languages %}{% set list = list + ["llvm-vs-code-extensions.vscode-clangd"] %}{% endif -%}
+{
+  "name": {{ project_name | tojson }},
+  "build": { "dockerfile": "Dockerfile" },
+  "postCreateCommand": "mise install && prek install",
+  "customizations": {
+    "vscode": {
+      "extensions": {{ list | tojson }}
+    }
+  }
+}
