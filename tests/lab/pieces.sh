@@ -23,3 +23,12 @@ t 'mise hook --force' '_mise_hook --force'
 t 'mise --version' 'mise --version'
 t 'starship --version' 'starship --version'
 STARSHIP_LOG=trace starship timings 2>/dev/null | head -20
+
+ZELLIJ_LOG= ; zellij --version
+timeout 20 zellij attach --create-background z; sleep 6
+zellij list-sessions
+zellij --session z action write-chars 'echo IN_$((3+4))_${BASH_VERSION%%.*}'
+zellij --session z action write 13
+sleep 3
+zellij --session z action dump-screen /tmp/screen.txt; cat /tmp/screen.txt | grep -v '^$' | head -20
+timeout 10 zellij kill-all-sessions --yes

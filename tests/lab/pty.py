@@ -69,5 +69,6 @@ def look(name, cmd, steps, marker):
     print(f"{name}: {'works' if ok else 'FAILS'}")
     print("  | " + "\n  | ".join(l for l in s.screen(1500).splitlines()[-16:] if l.strip())); s.close()
 
-look("prompt", [BASH, "-li"], ["cd ~/.config\r", "false\r", "echo IN_$((3+4))\r"], "IN_7")
-look("zellij opens Git Bash", ["zellij", "--session", "z"], ["echo IN_$((3+4))_${BASH_VERSION%%.*}\r"], "IN_7_5")
+look("prompt", [BASH, "-li"], ["cd ~/.config\r", "sleep 4\r", "echo IN_$((3+4))\r"], "IN_7")
+#look("zellij opens Git Bash", ["zellij", "--session", "z"], ["echo IN_$((3+4))_${BASH_VERSION%%.*}\r"], "IN_7_5")
+

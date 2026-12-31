@@ -21,3 +21,9 @@ jobs:
           p="$(powershell.exe -NoProfile -Command '[Environment]::GetEnvironmentVariable("Path","User") + ";" + [Environment]::GetEnvironmentVariable("Path","Machine")' | tr -d '\r\n')"
           echo "NEWPATH=$p" >> "$GITHUB_ENV"
           PATH="$(cygpath -p "$p")" "/c/Program Files/Git/bin/bash.exe" -lic "source tests/lab/pieces.sh" </dev/null
+      - name: In a pseudo-console
+        if: always()
+        timeout-minutes: 3
+        run: |
+          python -m venv /tmp/v && /tmp/v/Scripts/python -m pip install -q pywinpty
+          /tmp/v/Scripts/python -u tests/lab/pty.py
