@@ -322,6 +322,15 @@ if [ "$os" != windows ] && [ "$(basename "$(login_shell)")" = bash ]; then
   done
   say "Need one of these lines in zsh? Copy it to ~/.config/dev-setup/local.sh"
 fi
+if [ "$os" = windows ] && [ ! -e "$HOME/.bash_profile" ]; then
+  # Git Bash reads only the first of these files, and .bash_profile comes first.
+  for file in .bash_login .profile; do
+    if [ -s "$HOME/$file" ]; then
+      say "Git Bash won't read ~/$file any more. The file stays as it is:"
+      describe_lines "$HOME/$file"
+    fi
+  done
+fi
 linked="$(linked_files)"
 say "The plan:"
 if [ "$desktop" = 1 ]; then

@@ -19,7 +19,7 @@ A new Mac asks to install Apple's developer tools the first time `git` runs. Acc
 winget install --id Git.Git --exact
 ```
 
-Then open **Git Bash** from the Start menu and run the same two lines as above. Git Bash is the terminal shell on Windows from then on.
+Then open **Git Bash** from the Start menu and run the same two lines as above. Git Bash is the terminal shell on Windows from then on. Rust and C++ projects also need Microsoft's C++ Build Tools, which the setup doesn't install.
 
 The setup shows its plan and asks before it changes anything. It asks for your Git name and email if Git doesn't know them; they stay on your machine.
 

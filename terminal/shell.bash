@@ -35,8 +35,12 @@ source "$HOME/.config/dev-setup/common.sh"
 _mise_hook_prompt_command() { :; }
 # bash keeps the time of each command. Starship only works it out, and shows it,
 # for commands that took 3 seconds or more (min_time in starship.toml).
-PS0='${STARSHIP_START_TIME:$((STARSHIP_START_TIME = ${EPOCHREALTIME/[.,]/} / 1000, 0)):0}'
+# Older Git Bashes, before bash 5, can't do this and use Starship's own way.
+if ((BASH_VERSINFO[0] >= 5)); then
+  PS0='${STARSHIP_START_TIME:$((STARSHIP_START_TIME = ${EPOCHREALTIME/[.,]/} / 1000, 0)):0}'
+fi
 quick_timer() {
+  ((BASH_VERSINFO[0] >= 5)) || return 0
   local now=$((${EPOCHREALTIME/[.,]/} / 1000))
   if ((now - ${STARSHIP_START_TIME:-0} < 3000)); then STARSHIP_START_TIME=; fi
 }
