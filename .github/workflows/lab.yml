@@ -15,7 +15,7 @@ jobs:
       - run: winget source remove msstore
       - name: Set up with PowerShell
         shell: pwsh
-        run: ./setup.cmd -Yes *> setup.log; Get-Content setup.log -Tail 15
+        run: ./setup.cmd -Yes *> setup.log; Get-Content setup.log | Select-String copier, WARN, ERROR; Get-Content setup.log -Tail 5; exit 0
       - name: Add zsh and tmux from MSYS2
         shell: pwsh
         run: |
@@ -23,18 +23,29 @@ jobs:
           New-Item -ItemType Directory -Force "$HOME\.config\dev-setup" | Out-Null
           Copy-Item terminal\shell.zsh, terminal\path.zsh "$HOME\.config\dev-setup\"
           foreach ($p in 'zsh-autosuggestions', 'zsh-syntax-highlighting') { if (-not (Test-Path "$HOME\.local\share\dev-setup\$p")) { "missing $p" } }
-          Set-Content -NoNewline "$HOME\.zshrc" "source ~/.config/dev-setup/shell.zsh`n"
-          python -m pip install -q pywinpty
+          [IO.File]::WriteAllText("$HOME\.zshrc", "source ~/.config/dev-setup/shell.zsh`n")
+          python -m pip install -q pywinpty; python -c "import winpty; print(winpty.__file__)"; mise ls; exit 0
       - name: What zsh sees
+        if: always()
         shell: pwsh
         run: |
           $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
           $env:HOME = $env:USERPROFILE; $env:MSYSTEM = 'UCRT64'; $env:MSYS2_PATH_TYPE = 'inherit'; $env:CHERE_INVOKING = '1'
           C:\msys64\usr\bin\zsh.exe -lic "source tests/lab/zsh.sh"
       - name: PowerShell numbers
+        if: always()
         shell: pwsh
         run: pwsh -Command ". ./tests/lab/shell.ps1"
       - name: In a pseudo-console
         if: always()
         shell: pwsh
         run: python -u tests/lab/pty.py
+
+  intel-mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: tests/test.sh
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
