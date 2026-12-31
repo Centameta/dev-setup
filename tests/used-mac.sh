@@ -55,6 +55,9 @@ case "$kind" in
   bare) sudo mv /opt/homebrew /opt/homebrew-away ;;
 esac
 if [ "$kind" != bare ]; then
+  # macOS asks before it opens a download for the first time. Somebody who uses
+  # VS Code has answered that long ago.
+  xattr -dr com.apple.quarantine "$app" || true
   open -a "$app"
   sleep 15
   app_before="$(app_now)"
