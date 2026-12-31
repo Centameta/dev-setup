@@ -51,15 +51,16 @@ function Get-Mise {
 }
 
 function Invoke-Mise {
-    $before = $env:MISE_CONFIG_DIR, $env:MISE_ENV
+    $before = $env:MISE_CONFIG_DIR, $env:MISE_ENV, $env:MISE_LOCKED
     $env:MISE_CONFIG_DIR = "$Repo\machines"
     $env:MISE_ENV = 'desktop-windows'
+    $env:MISE_LOCKED = '1'
     Push-Location "$env:SystemDrive\"
     # Windows PowerShell treats a program's progress text as an error.
     $ErrorActionPreference = 'Continue'
     try { & $Mise @args } finally {
         Pop-Location
-        $env:MISE_CONFIG_DIR, $env:MISE_ENV = $before
+        $env:MISE_CONFIG_DIR, $env:MISE_ENV, $env:MISE_LOCKED = $before
     }
 }
 
@@ -76,6 +77,7 @@ if ($Command -eq 'undo') {
     Write-Host 'These settings files go back to how they were before the first setup:'
     Invoke-Mise dot rollback --to $number --all --dry-run
     Confirm-Step 'Undo the setup?'
+    Invoke-Mise exec '--' zellij setup --uninstall-desktop-entry | Out-Null
     Invoke-Mise dot rollback --to $number --all --yes
     if ($LASTEXITCODE -ne 0) { Stop-Setup 'a file could not be put back, see above' }
     if (Test-Path $ProfileFile) {

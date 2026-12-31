@@ -3,6 +3,7 @@
 "~/.zshenv" = { mode = "track" }
 "~/.zprofile" = { mode = "track" }
 "~/.zshrc" = { mode = "track" }
+"~/.config/zellij/config.kdl" = { mode = "track" }
 "~/.ssh/config" = { mode = "track" }
 "~/.zprofile/dev-setup" = { block = 'source ~/.config/dev-setup/path.zsh' }
 "~/.zshrc/dev-setup" = { block = 'source ~/.config/dev-setup/shell.zsh' }

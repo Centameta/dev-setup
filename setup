@@ -95,7 +95,7 @@ get_mise() {
 }
 
 run_mise() {
-  (cd / && MISE_CONFIG_DIR="$repo/machines" MISE_ENV="$parts" "$mise" "$@")
+  (cd / && MISE_CONFIG_DIR="$repo/machines" MISE_ENV="$parts" MISE_LOCKED=1 "$mise" "$@")
 }
 
 login_shell() {
@@ -120,9 +120,7 @@ undo() {
   say "These settings files go back to how they were before the first setup:"
   run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --dry-run
   confirm "Undo the setup?"
-  if [ -x "$HOME/.local/bin/zellij" ]; then
-    "$HOME/.local/bin/zellij" setup --uninstall-desktop-entry >/dev/null 2>&1 || true
-  fi
+  run_mise exec -- zellij setup --uninstall-desktop-entry >/dev/null 2>&1 || true
   run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --yes
   local before
   before="$(cat "$state/login-shell")"
@@ -167,7 +165,7 @@ if [ -n "$own" ] && [ "$keep" = 0 ]; then
   say "(Use --keep to keep their lines and add this setup after them.)"
 fi
 say "The plan:"
-run_mise bootstrap --dry-run
+run_mise bootstrap --dry-run 2>&1 | grep -v '^install font'
 if [ "$command" = preview ]; then
   say "This was a preview. Nothing was changed."
   exit 0

@@ -23,7 +23,7 @@ same() { [ "$1" = "$2" ] || {
   printf 'expected: %s\ngot:      %s\n' "$2" "$1"; return 1
 }; }
 settings() {
-  (cd "$HOME" && for f in .zshenv .zprofile .zshrc .gitconfig .ssh/config .config/git/ignore; do
+  (cd "$HOME" && for f in .zshenv .zprofile .zshrc .gitconfig .ssh/config .config/git/ignore .config/zellij/config.kdl "Library/Application Support/Code/User/settings.json"; do
     if [ -e "$f" ]; then echo "$f $(cksum <"$f")"; else echo "$f missing"; fi
   done)
 }
@@ -86,6 +86,7 @@ check "a secret can't be committed" in_zsh "
 ./setup undo --yes
 check "undo puts every settings file back" same "$(settings)" "$before"
 check "undo puts the login shell back" same "$(login_shell)" "$shell_before"
+check "undo removes the Zellij app" test ! -e "$HOME/Applications/Zellij.app"
 check "undo removes the shared settings" test ! -e "$HOME/.config/dev-setup/shell.zsh"
 
 exit "$failed"

@@ -14,7 +14,7 @@ setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
 setopt AUTO_CD INTERACTIVE_COMMENTS NO_BEEP
 
 # Tab completion with a menu that ignores upper and lower case.
-autoload -Uz compinit && compinit
+autoload -Uz compinit && compinit -i
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
@@ -47,7 +47,7 @@ new-project() {
 }
 
 # Ctrl+R searches history, Ctrl+T finds files.
-command -v fzf >/dev/null && source <(fzf --zsh)
+[[ -o zle ]] && command -v fzf >/dev/null && source <(fzf --zsh)
 
 export STARSHIP_CONFIG="$HOME/.config/dev-setup/starship.toml"
 command -v starship >/dev/null && eval "$(starship init zsh)"
