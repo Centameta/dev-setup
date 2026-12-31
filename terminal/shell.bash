@@ -1,4 +1,4 @@
-# shellcheck shell=bash disable=SC1091
+# shellcheck shell=bash disable=SC1091,SC2016
 # Git Bash on Windows. What it shares with zsh is in common.sh.
 # Replaced on every run of ./setup, so don't edit this copy.
 
@@ -9,7 +9,7 @@
 HISTSIZE=100000
 HISTFILESIZE=100000
 HISTCONTROL=ignorespace:erasedups
-PROMPT_COMMAND='history -a'
+PROMPT_COMMAND='history -a; quick_timer'
 
 shopt -s histappend autocd checkwinsize
 
@@ -26,5 +26,16 @@ bind '"\e[A": history-search-backward'
 bind '"\e[B": history-search-forward'
 
 source "$HOME/.config/dev-setup/common.sh"
+
+# Starting a program is slow on Windows, so each prompt starts as few as possible.
+# mise looks for a project's tools when you change folder, not at every prompt.
+_mise_hook_prompt_command() { :; }
+# bash keeps the time of each command. Starship only works it out, and shows it,
+# for commands that took 3 seconds or more (min_time in starship.toml).
+PS0='${STARSHIP_START_TIME:$((STARSHIP_START_TIME = ${EPOCHREALTIME/[.,]/} / 1000, 0)):0}'
+quick_timer() {
+  local now=$((${EPOCHREALTIME/[.,]/} / 1000))
+  if ((now - ${STARSHIP_START_TIME:-0} < 3000)); then STARSHIP_START_TIME=; fi
+}
 
 if [[ -r "$HOME/.config/dev-setup/local.sh" ]]; then source "$HOME/.config/dev-setup/local.sh"; fi
