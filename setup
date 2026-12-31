@@ -200,8 +200,10 @@ fi
 if [ "$os" = windows ]; then
   # The first use of winget asks you to accept the Microsoft Store's terms. That
   # answer is yours, so let winget ask here, before mise uses it.
-  winget.exe list --id Git.Git --exact --disable-interactivity 2>/dev/null | tail -n 1 | grep -q Git.Git ||
-    winget.exe list --id Git.Git --exact || true
+  case "$(winget.exe list --id Git.Git --exact --disable-interactivity 2>/dev/null || true)" in
+    *Git.Git*) ;;
+    *) winget.exe list --id Git.Git --exact || true ;;
+  esac
 fi
 get_mise
 
