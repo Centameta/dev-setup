@@ -64,9 +64,13 @@ fi
 
 if [ "$desktop" = auto ]; then
   desktop=1
-  if [ "$os" = linux ] && [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] &&
-    ! ls /usr/share/xsessions/*.desktop /usr/share/wayland-sessions/*.desktop >/dev/null 2>&1; then
+  if [ "$os" = linux ] && [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    # No screen in this terminal, but over SSH the machine may still have one.
+    # Newer Ubuntus have only one of these two folders.
     desktop=0
+    for file in /usr/share/xsessions/*.desktop /usr/share/wayland-sessions/*.desktop; do
+      if [ -e "$file" ]; then desktop=1; fi
+    done
   fi
 fi
 exe=""
@@ -206,9 +210,13 @@ describe_lines() {
     {
       line = $0
       sub(/^[ \t]+/, "", line)
-      count = split("brew nvm pyenv rbenv conda cargo sdkman oh-my-zsh powerlevel10k p10k starship oh-my-posh fzf zoxide direnv asdf mise bun pnpm volta gcloud", tools, " ")
+      count = split("brew nvm pyenv rbenv conda cargo sdkman oh-my-zsh powerlevel10k p10k starship oh-my-posh fzf zoxide direnv asdf mise bun pnpm volta gcloud google-cloud-sdk", tools, " ")
       for (i = 1; i <= count; i++)
-        if (line ~ /^(eval|source|\.|\[|if|test|export|__conda)/ && index(tolower(line), tools[i])) { tell("sets up " tools[i]); break }
+        if (line ~ /^(eval|source|\.|\[|if|test|export|__conda)/ && index(tolower(line), tools[i])) { tell("sets up " tools[i]); next_tool = NR; break }
+    }
+    next_tool != NR && line ~ /(^|[ \t;&])(source|\.)[ \t]+[^ \t]/ {
+      file = line; sub(/.*(^|[ \t;&])(source|\.)[ \t]+/, "", file); gsub(/["\047]/, "", file)
+      sub(/[ \t;].*/, "", file); sub(/.*\//, "", file); file = word(file); tell(file == "" ? "loads the output of a command" : "loads " file); next
     }
     line ~ /^alias / { sub(/^alias +(-g +|-s +)?/, "", line); aliases = aliases " " word(line); next }
     line ~ /^((export|typeset -x|declare -x) +)?(PATH|path)\+?=/ { tell("changes PATH"); next }
