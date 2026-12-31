@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC1091
 # Git Bash on Windows. What it shares with zsh is in common.sh.
 # Replaced on every run of ./setup, so don't edit this copy.
 
