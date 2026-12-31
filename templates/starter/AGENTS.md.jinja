@@ -4,5 +4,10 @@
 
 - Install the tools: `mise install`
 - Run every check: `mise run check`
+{%- if language != 'none' %}
+- Run only the tests: `mise run test`
+{%- endif %}
+
+<!-- Add what the code can't show: how to run and release it, where its data lives, what must not be touched. -->
 
 {% include 'rules/agents.md' -%}

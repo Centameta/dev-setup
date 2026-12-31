@@ -27,6 +27,14 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+  - repo: local
+    hooks:
+      - id: ty
+        name: types
+        entry: uv run ty check
+        language: system
+        types: [python]
+        pass_filenames: false
 {%- elif language == 'rust' %}
   - repo: local
     hooks:
@@ -48,4 +56,19 @@ repos:
     hooks:
       - id: clang-format
         types_or: [c, c++]
+{%- elif language == 'node' %}
+  - repo: local
+    hooks:
+      - id: biome
+        name: format and lint
+        entry: npx biome check --write --error-on-warnings --no-errors-on-unmatched
+        language: system
+        types_or: [javascript, jsx, ts, tsx, json, css]
+        exclude: ^package-lock\.json$
+      - id: tsc
+        name: types
+        entry: npm run --silent types
+        language: system
+        types_or: [ts, tsx]
+        pass_filenames: false
 {%- endif %}

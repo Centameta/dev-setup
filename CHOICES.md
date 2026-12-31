@@ -18,8 +18,12 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 | Secrets | `.env` ignored everywhere, [Betterleaks](https://github.com/betterleaks/betterleaks) (MIT) | Gitleaks' own author moved work there and only fixes security problems in Gitleaks. | `templates/starter/` |
 | Checks before commits | [prek](https://github.com/j178/prek) (MIT) | One fast file that reads the common pre-commit format, so its many ready checks work. | `templates/starter/` |
 | Project starter | [Copier](https://github.com/copier-org/copier) (MIT) | Copies only the starter and can bring later improvements into old projects. GitHub's template button can't do either. | `copier.yml`, `templates/` |
+| Checks for Python | [ruff](https://github.com/astral-sh/ruff), [ty](https://github.com/astral-sh/ty), [pytest](https://github.com/pytest-dev/pytest) (all MIT) | Two fast tools replace Black, isort, flake8 and mypy. They also stop SQL built from text, hidden errors, calls without a time limit and functions without types. | `templates/starter/` |
+| Checks for TypeScript | [Biome](https://github.com/biomejs/biome) (MIT or Apache 2.0), the TypeScript compiler, Node's own test runner | One tool instead of Prettier and ESLint. It also stops `any` and promises nobody waits for. | `templates/starter/` |
+| Checks for C++ | clang-format, CMake presets, Ninja | One command builds with every warning as an error, then tests. The editor reads the same build. | `templates/starter/` |
+| Checks for Rust | rustfmt, Clippy, `cargo test` | The language's own tools, with every warning as an error. | `templates/starter/` |
 | Agent rules | [AGENTS.md](https://github.com/agentsmd/agents.md) (MIT) | One file that most coding agents read. `CLAUDE.md` points to it. | `rules/agents.md` |
-| Testing | GitHub Actions | Clean macOS, Ubuntu and Windows machines, and Macs already in use. Started by hand while the repo is private, to save paid minutes. | `.github/workflows/test.yml` |
+| Testing | GitHub Actions | Clean macOS, Ubuntu and Windows machines, and Macs already in use. Started by hand after a change to the setup or the starter. | `.github/workflows/test.yml` |
 
 ## Looked at and left out
 
@@ -27,6 +31,10 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 - **Ghostty, WezTerm, tmux, psmux:** Ghostty has no Windows version, WezTerm's last stable release is from February 2024, tmux has no native Windows, and psmux is Windows only.
 - **Oh My Posh:** as capable as Starship. Starship needs less configuration for the same prompt.
 - **PowerShell 7, and zsh from MSYS2, on Windows:** PowerShell worked in our tests but is a second set of commands and settings. MSYS2 is a second Unix layer beside Git Bash, with its own home folder.
+- **NixOS:** the fixed versions and the one command already make machines the same, on systems you don't have to replace.
+- **A container per project:** each project already names its exact tools. For a separate place to work, run `./setup --no-desktop` in an Ubuntu container.
+- **Written style rules per language:** the checks above enforce them, so nobody has to remember them. `rules/agents.md` holds only what a tool can't check.
+- **A `development` branch, change log and contributing guide in every project:** one protected `main`, small pull requests and GitHub's own release notes do the same with less to keep up.
 - **A plugin manager, Oh My Zsh:** too much for two plugins.
 - **A password store (fnox, SOPS):** add one to a project when it first has a secret to share.
 - **Extras such as zoxide, bat, eza, delta:** nice, not needed for the same flow. Add your own with `mise use -g`.

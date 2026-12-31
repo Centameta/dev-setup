@@ -15,8 +15,20 @@ habit; what the owner asks for in the task wins over both.
 - Touch only what the task needs. Report other problems you find; don't fix them on the side.
 - Prefer plain, readable code over clever code. No dead code, commented-out code or debug prints.
 - Reuse what the project has before adding a dependency. Pin the version of anything you add.
-- Check input where it enters the program, set time limits on network calls, and handle errors where they happen.
+- Check input where it enters the program, set time limits on network calls, and handle errors where they happen. Never hide an error with an empty or catch-all handler.
 - Never write a password, token, key or personal detail into code, logs, tests or commit messages. Use an environment variable and name it in `.env.example`.
+
+### When it has an API, a database or runs as a service
+
+- The server decides who may do what, on every protected request. A check in the client is only for looks. Give each key and account the least access it needs.
+- The shape of a request, reply, message or shared type is a promise. Change every user of it in the same pull request, or add a new version beside it.
+- Keep three jobs apart: taking requests, the rules of the product, and reading or storing data.
+- Hand SQL its values as parameters, never inside the text. Prefer one query with a limit over one query per row.
+- Make migrations and repair scripts safe to run twice.
+- Retry only what is harmless to repeat, a few times, with growing waits.
+- Read settings in one place at the start, and stop with a clear message when one is missing.
+- Log what happened in a form a program can search, without personal data. Give a service a health check.
+- Measure before you add an index or make code faster.
 
 ### Before you call it done
 

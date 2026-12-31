@@ -9,6 +9,10 @@ mise trust && mise install   # the tools this project needs
 prek install                 # run the checks before each commit
 mise run check               # run the checks now
 ```
+{%- if language in ['python', 'rust', 'node'] %}
+
+Commit `{{ {'python': 'uv.lock', 'rust': 'Cargo.lock', 'node': 'package-lock.json'}[language] }}` too. It keeps every package at the same version for everyone.
+{%- endif %}
 
 ## Settings
 

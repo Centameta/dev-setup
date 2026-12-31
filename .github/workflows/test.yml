@@ -1,7 +1,6 @@
 name: test
-# Started by hand: gh workflow run test. In a private repo GitHub counts Mac and
-# Windows minutes several times over, so one round uses a good part of a free plan.
-# Public repos aren't charged. Once this one is public, add pull_request and push back.
+# Started by hand: gh workflow run test. It takes about seven machines, so run it
+# after a change to the setup or the starter, not on every push.
 on:
   workflow_dispatch:
 

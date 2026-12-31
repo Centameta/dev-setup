@@ -34,7 +34,7 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 
 - **Your old shell files** (zsh, or bash on Windows) start fresh, because leftovers are the usual reason two machines behave differently. Copies go to `~/.local/share/dev-setup/previous`. The preview lists what the old lines set, without their values. Copy what you still need into `~/.config/dev-setup/local.sh`, or use `./setup --keep` to keep all of it.
 - **VS Code and the font** stay as they are when you already have them. Only VS Code's settings and extensions change.
-- **A server** without a screen gets no font, editor or terminal window. `./setup --no-desktop` does the same anywhere.
+- **A server** without a screen gets no font, editor or terminal window. `./setup --no-desktop` does the same anywhere, also inside an Ubuntu container when you want a separate place to work.
 
 ## Every day
 
@@ -42,7 +42,9 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 - **VS Code's terminal** looks and works the same. Zellij doesn't start in it by itself, because VS Code has its own tabs and panes. Type `zellij` there to open a session.
 - **Search history:** `Ctrl+R`. **Find a file:** `Ctrl+T`. **Accept a grey suggestion** (macOS and Ubuntu): Right arrow.
 - **Short commands:** `gs` status, `ga` add, `gc` commit, `gd` diff, `gl` log, `gp` push, `gu` pull, `mkcd` make a folder and enter it.
-- **New project:** `new-project my-app` copies the starter, asks for a name and language, and turns on the checks. `copier update` in a project brings in later improvements.
+- **New project:** `new-project my-app` copies the starter, asks for a name and language, and turns on the checks. `mise run check` formats, finds common mistakes, checks types and runs the tests, for Python, Rust, C++ and TypeScript.
+- **Find a bug step by step:** press `F5` in VS Code on a Python, JavaScript or TypeScript file. No setup file is needed in the project.
+- **Later improvements:** `copier update` in a project brings in what changed in the starter.
 
 ## Make it yours
 
