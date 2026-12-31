@@ -1,4 +1,4 @@
-from {{ 'main' if kind == 'app' else slug | replace('-', '_') }} import greeting
+from {{ 'main' if kind == 'app' else python_module }} import greeting
 
 
 def test_greeting() -> None:

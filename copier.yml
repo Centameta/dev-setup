@@ -86,6 +86,10 @@ slug: # the name in the form that package files accept
   type: str
   when: false
   default: "{{ ('app-' ~ project_name if not project_name[:1].isalpha() else project_name) | lower | regex_replace('[^a-z0-9]+', '-') | trim('-') }}"
+python_module: # its own answer, because Windows allows no "|" in a file name
+  type: str
+  when: false
+  default: "{{ slug | replace('-', '_') }}"
 rust_dir: # one language sits at the top of the project, several get a folder each
   type: str
   when: false
