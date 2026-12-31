@@ -225,14 +225,28 @@ linked_files() {
   done
 }
 
+# local.sh stays on undo, so leave it out of the list of files that go.
+without_local() { grep -v 'dev-setup/local\.sh ' || true; }
+
 undo() {
   [ -f "$state/checkpoint" ] || die "there is nothing to undo on this machine"
   get_mise
   say "These settings files go back to how they were before the first setup:"
-  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --dry-run
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --dry-run | without_local
   confirm "Undo the setup?"
   run_mise exec -- zellij setup --uninstall-desktop-entry >/dev/null 2>&1 || true
-  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --yes
+  # local.sh is yours and may be newer than the first setup, so it stays.
+  local mine=""
+  if [ -f "$config/local.sh" ]; then
+    mine="$state/local.sh"
+    cp -p "$config/local.sh" "$mine"
+  fi
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --yes | without_local
+  if [ -n "$mine" ]; then
+    mkdir -p "$config"
+    mv "$mine" "$config/local.sh"
+    say "Kept your own $config/local.sh. Nothing reads it now."
+  fi
   local before
   before="$(cat "$state/login-shell")"
   if [ "$before" != "$(login_shell)" ]; then

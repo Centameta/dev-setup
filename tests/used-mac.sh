@@ -67,6 +67,9 @@ fi
 
 mkdir -p "$HOME/.nvm" "$HOME/.ssh" "$HOME/.config/git" "$HOME/Library/Application Support/Code/User"
 echo 'nvm() { echo "own nvm"; }' >"$HOME/.nvm/nvm.sh"
+mkdir -p "$HOME/.cargo/bin"
+printf '#!/bin/sh\necho own cargo tool\n' >"$HOME/.cargo/bin/cargo-own"
+chmod +x "$HOME/.cargo/bin/cargo-own"
 cat >"$HOME/.zshenv" <<'TEXT'
 export COMPANY_TOKEN=do-not-print-1
 TEXT
@@ -136,7 +139,8 @@ check "old lines can be found" bash -c 'cd ~/.local/share/dev-setup/previous && 
 check "only you can read the copies" same "$(stat -f %Lp "$HOME/.local/share/dev-setup/previous")" 700
 sed -n 2,3p "$HOME/.local/share/dev-setup/previous/.zshrc" >"$HOME/.config/dev-setup/local.sh"
 check "a line copied to local.sh works again" in_shell '[ "$(nvm)" = "own nvm" ]'
-rm "$HOME/.config/dev-setup/local.sh"
+cp "$HOME/.config/dev-setup/local.sh" "$out/local.sh"
+check "programs from cargo install are found" in_shell '[ "$(cargo-own)" = "own cargo tool" ]'
 git_value() { (cd / && git config "$1"); }
 check "your Git settings win" same "$(git_value pull.ff) $(git_value fetch.prune) $(git_value alias.st) $(git_value init.defaultBranch)" "true false status trunk"
 check "Git settings in ~/.config/git win" same "$(git_value rerere.enabled)" false
@@ -171,6 +175,7 @@ check "a second run changes nothing" same "$(files_now)" "$after"
 echo "== undo"
 as_person ./setup undo --yes >"$out/undo" 2>&1
 check "undo brings back every file exactly" same "$(files_now)" "$before"
+check "undo keeps your local.sh" cmp "$out/local.sh" "$HOME/.config/dev-setup/local.sh"
 if [ "$kind" != bare ]; then
   check "undo leaves VS Code alone" same "$(app_now)" "$app_before"
 fi

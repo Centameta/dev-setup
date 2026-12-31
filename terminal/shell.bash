@@ -25,6 +25,9 @@ bind '"\e[Z": menu-complete-backward'
 bind '"\e[A": history-search-backward'
 bind '"\e[B": history-search-forward'
 
+# Programs you installed with "cargo install". mise adds only Rust itself.
+if [[ -d "$HOME/.cargo/bin" && ":$PATH:" != *":$HOME/.cargo/bin:"* ]]; then PATH="$PATH:$HOME/.cargo/bin"; fi
+
 source "$HOME/.config/dev-setup/common.sh"
 
 # Starting a program is slow on Windows, so each prompt starts as few as possible.
