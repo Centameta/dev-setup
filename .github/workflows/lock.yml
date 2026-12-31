@@ -16,7 +16,7 @@ jobs:
         with:
           install: false
       - name: Lock the tools
-        run: cd / && mise lock --global --platform linux-x64,linux-arm64,macos-arm64,macos-x64,windows-x64,windows-arm64
+        run: cd / && mise install uv && mise lock --global --platform linux-x64,linux-arm64,macos-arm64,macos-x64,windows-x64,windows-arm64
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}/machines
           MISE_GITHUB_TOKEN: ${{ github.token }}

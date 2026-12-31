@@ -1,16 +1,10 @@
-# Mac and Linux only: the lines that connect your own shell files to dev-setup.
+# macOS and Ubuntu: connect your zsh files to dev-setup.
 [dotfiles]
 "~/.zshenv" = { mode = "track" }
+"~/.config/mise/mise.lock" = { mode = "track" }
+"~/.config/mise/locks" = { mode = "track" }
 "~/.zprofile" = { mode = "track" }
 "~/.zshrc" = { mode = "track" }
-"~/.ssh/config" = { mode = "track" }
+"~/.config/zellij/config.kdl" = { mode = "track" }
 "~/.zprofile/dev-setup" = { block = 'source ~/.config/dev-setup/path.zsh' }
 "~/.zshrc/dev-setup" = { block = 'source ~/.config/dev-setup/shell.zsh' }
-"~/.ssh/config/dev-setup" = { block = """
-Host *
-  AddKeysToAgent yes
-  IgnoreUnknown UseKeychain
-  UseKeychain yes
-  HashKnownHosts yes
-  ServerAliveInterval 60
-""" }

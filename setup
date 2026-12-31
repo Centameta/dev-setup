@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up a Mac or Ubuntu machine. Windows uses setup.cmd.
+# Sets up a macOS, Ubuntu or Windows machine. On Windows, run it in Git Bash.
 # Works with the bash 3.2 that every Mac ships with.
 set -euo pipefail
 
@@ -13,7 +13,7 @@ usage: ./setup [command] [options]
   ./setup update     get the newest version of this repo, then set up again
 
   --yes              don't ask before applying
-  --keep             keep the lines in your current zsh files
+  --keep             keep the lines in your current shell files
   --no-desktop       leave out the font, editor and terminal window (servers)
 TEXT
 }
@@ -50,7 +50,8 @@ done
 case "$(uname -s)" in
   Darwin) os=macos ;;
   Linux) os=linux ;;
-  *) die "this system isn't supported. On Windows, run setup.cmd." ;;
+  MINGW* | MSYS*) os=windows ;;
+  *) die "this system isn't supported: $(uname -s)" ;;
 esac
 case "$(uname -m)" in
   arm64 | aarch64) arch=arm64 ;;
@@ -68,49 +69,96 @@ if [ "$desktop" = auto ]; then
     desktop=0
   fi
 fi
-parts="unix"
-if [ "$desktop" = 1 ]; then parts="unix,desktop-$os"; fi
+exe=""
+shell_files=".zshenv .zprofile .zshrc"
+parts=unix
+if [ "$os" = windows ]; then
+  exe=.exe
+  shell_files=".bash_profile .bashrc"
+  parts=windows
+  # Windows programs need C:/... paths. The bash.exe in bin is the one other
+  # programs should start, because it finds the rest of Git Bash by itself.
+  repo="$(cygpath -m "$repo")"
+  DEV_SETUP_BASH="$(cygpath -m /bin/bash.exe | sed 's|/usr/bin/|/bin/|')"
+  export DEV_SETUP_BASH
+fi
+if [ "$desktop" = 1 ]; then parts="$parts,desktop-$os"; fi
 
 # mise does the work. Reading its settings from this repo keeps your own mise
 # settings out of the run.
 get_mise() {
-  local version sum tmp
+  local version sum folder file
   version="$(awk '$1 == "version" { print $2 }' "$repo/machines/mise-version.txt")"
   sum="$(awk -v key="$os-$arch" '$1 == key { print $2 }' "$repo/machines/mise-version.txt")"
-  mise="$HOME/.cache/dev-setup/mise-$version"
+  folder="$HOME/.cache/dev-setup/mise-$version"
+  mise="$folder/mise$exe"
   if [ -x "$mise" ]; then return; fi
   command -v curl >/dev/null || die "curl is missing. Run: sudo apt-get install -y curl"
   say "Downloading mise $version, the tool that does the setup..."
-  mkdir -p "$HOME/.cache/dev-setup"
-  tmp="$mise.download"
-  curl -fsSL --retry 3 -o "$tmp" \
-    "https://github.com/jdx/mise/releases/download/v$version/mise-v$version-$os-$arch"
+  mkdir -p "$folder"
+  file="mise-v$version-$os-$arch"
+  if [ "$os" = windows ]; then file="$file.zip"; fi
+  curl -fsSL --retry 3 -o "$folder/download" \
+    "https://github.com/jdx/mise/releases/download/v$version/$file"
   if command -v sha256sum >/dev/null; then
-    echo "$sum  $tmp" | sha256sum -c - >/dev/null || die "the mise download doesn't match its checksum"
+    echo "$sum  $folder/download" | sha256sum -c - >/dev/null || die "the mise download doesn't match its checksum"
   else
-    echo "$sum  $tmp" | shasum -a 256 -c - >/dev/null || die "the mise download doesn't match its checksum"
+    echo "$sum  $folder/download" | shasum -a 256 -c - >/dev/null || die "the mise download doesn't match its checksum"
   fi
-  chmod +x "$tmp"
-  mv "$tmp" "$mise"
+  if [ "$os" = windows ]; then
+    # Git Bash has no unzip. The tar that comes with Windows reads zip files.
+    "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -m "$folder/download")" \
+      -C "$(cygpath -m "$folder")" --strip-components 2 mise/bin
+  else
+    chmod +x "$folder/download"
+    mv "$folder/download" "$mise"
+  fi
 }
 
 run_mise() {
-  (cd / && MISE_CONFIG_DIR="$repo/machines" MISE_ENV="$parts" "$mise" "$@")
+  (cd / && MISE_CONFIG_DIR="$repo/machines" MISE_ENV="$parts" MISE_LOCKED=1 "$mise" "$@")
+}
+
+# Windows keeps the list of folders with programs in the registry. Adding ours
+# there makes the tools work in every program, not only in Git Bash.
+windows_path() {
+  # shellcheck disable=SC2016  # PowerShell reads these variables
+  powershell.exe -NoProfile -Command '
+    $ours = "$HOME\.local\bin", "$env:LOCALAPPDATA\mise\shims"
+    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Environment", $true)
+    $now = $key.GetValue("Path", "", "DoNotExpandEnvironmentNames")
+    $rest = @($now -split ";" | Where-Object { $_ -and $_ -notin $ours })
+    $new = (& { if ("'"$1"'" -eq "add") { $ours + $rest } else { $rest } }) -join ";"
+    if ($now.Trim(";") -ne $new) {
+      $key.SetValue("Path", $new, "ExpandString")
+      # Any change made this way tells open programs to read the list again.
+      [Environment]::SetEnvironmentVariable("DEV_SETUP", $null, "User")
+    }'
 }
 
 login_shell() {
-  if [ "$os" = macos ]; then
+  if [ "$os" = windows ]; then
+    echo none
+  elif [ "$os" = macos ]; then
     dscl . -read "/Users/$(id -un)" UserShell | awk '{ print $2 }'
   else
     getent passwd "$(id -un)" | cut -d: -f7
   fi
 }
 
-# Zsh files that hold your own lines, not only ours.
-own_zsh_files() {
+# Shell files that hold your own lines, not only ours.
+own_shell_files() {
   local file
-  for file in .zshenv .zprofile .zshrc; do
+  for file in $shell_files; do
     if [ -s "$HOME/$file" ] && ! grep -q 'mise:dev-setup' "$HOME/$file"; then echo "$file"; fi
+  done
+}
+
+# Files this setup adds lines to that are links to a file somewhere else.
+linked_files() {
+  local file
+  for file in $shell_files .gitconfig .config/git/ignore .ssh/config; do
+    if [ -L "$HOME/$file" ]; then echo "$file"; fi
   done
 }
 
@@ -118,17 +166,16 @@ undo() {
   [ -f "$state/checkpoint" ] || die "there is nothing to undo on this machine"
   get_mise
   say "These settings files go back to how they were before the first setup:"
-  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --dry-run
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --dry-run
   confirm "Undo the setup?"
-  if [ -x "$HOME/.local/bin/zellij" ]; then
-    "$HOME/.local/bin/zellij" setup --uninstall-desktop-entry >/dev/null 2>&1 || true
-  fi
-  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --yes
+  run_mise exec -- zellij setup --uninstall-desktop-entry >/dev/null 2>&1 || true
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --yes
   local before
   before="$(cat "$state/login-shell")"
   if [ "$before" != "$(login_shell)" ]; then
     if [ "$(id -u)" = 0 ]; then chsh -s "$before"; else sudo chsh -s "$before" "$(id -un)"; fi
   fi
+  if [ "$os" = windows ]; then windows_path remove; fi
   rm -f "$state/checkpoint" "$state/login-shell"
   say "Done. Open a new terminal. The installed apps and tools are still there."
 }
@@ -158,16 +205,32 @@ if [ "$command" = update ]; then
   exec "$repo/setup" ${args[@]+"${args[@]}"}
 fi
 
+if [ "$os" = windows ]; then
+  # The first use of winget asks you to accept the Microsoft Store's terms. That
+  # answer is yours, so let winget ask here, before mise uses it.
+  case "$(winget.exe list --id Git.Git --exact --disable-interactivity 2>/dev/null || true)" in
+    *Git.Git*) ;;
+    *) winget.exe list --id Git.Git --exact || true ;;
+  esac
+fi
 get_mise
 
-own="$(own_zsh_files)"
+own="$(own_shell_files)"
 if [ -n "$own" ] && [ "$keep" = 0 ]; then
-  say "Your current zsh files start fresh. Copies of the old ones go to $previous:"
+  say "Your current shell files start fresh. Copies of the old ones go to $previous:"
   for file in $own; do say "  ~/$file"; done
   say "(Use --keep to keep their lines and add this setup after them.)"
 fi
+linked="$(linked_files)"
 say "The plan:"
-run_mise bootstrap --dry-run
+if [ -n "$linked" ]; then
+  # mise doesn't write through links, so it can't preview these files either.
+  for file in $linked; do say "turn the link ~/$file into a normal file, then add the setup's lines"; done
+  run_mise bootstrap --dry-run --skip dotfiles 2>&1 | grep -v '^install font'
+else
+  run_mise bootstrap --dry-run 2>&1 | grep -v '^install font'
+fi
+if [ "$os" = windows ]; then say "add ~/.local/bin and the mise tools to your Path"; fi
 if [ "$command" = preview ]; then
   say "This was a preview. Nothing was changed."
   exit 0
@@ -183,6 +246,15 @@ if [ ! -f "$state/checkpoint" ]; then
   login_shell >"$state/login-shell"
   echo "$number" >"$state/checkpoint"
 fi
+for file in $linked; do
+  # The file it pointed to stays as it is.
+  content="$(
+    cat "$HOME/$file" 2>/dev/null
+    echo x
+  )"
+  rm -- "$HOME/$file"
+  printf '%s' "${content%x}" >"$HOME/$file"
+done
 if [ -n "$own" ] && [ "$keep" = 0 ]; then
   mkdir -p "$previous"
   chmod 700 "$previous"
@@ -192,14 +264,20 @@ if [ -n "$own" ] && [ "$keep" = 0 ]; then
   done
 fi
 
-install -m 755 "$mise" "$HOME/.local/bin/mise"
+for file in "${mise%/*}"/mise*; do
+  cmp -s "$file" "$HOME/.local/bin/${file##*/}" || install -m 755 "$file" "$HOME/.local/bin/"
+done
 mkdir -p "$HOME/.ssh"
 chmod 700 "$HOME/.ssh"
 if ! run_mise bootstrap --yes; then
   die "a step failed, see above. Run ./setup again to continue, or ./setup undo to go back."
 fi
+if [ "$os" = windows ]; then windows_path add; fi
 
-git -C "$repo" remote get-url origin >"$config/source" 2>/dev/null || echo "$repo" >"$config/source"
+# Where new-project copies from. Leave out a sign-in that the address may hold,
+# because new projects write this address down.
+origin="$(git -C "$repo" remote get-url origin 2>/dev/null || echo "$repo")"
+printf '%s\n' "$origin" | sed -E 's|^(https?://)[^/@]*@|\1|' >"$config/source"
 
 # Your name and email stay in your own ~/.gitconfig, never in this repo.
 if [ "$yes" = 0 ]; then
@@ -217,6 +295,8 @@ if [ "$desktop" = 1 ]; then
   code="$(command -v code || true)"
   if [ -z "$code" ] && [ "$os" = macos ]; then
     code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+  elif [ -z "$code" ] && [ "$os" = windows ]; then
+    code="$(cygpath "$LOCALAPPDATA")/Programs/Microsoft VS Code/bin/code"
   elif [ -z "$code" ]; then
     code=/snap/bin/code
   fi

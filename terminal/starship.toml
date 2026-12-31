@@ -1,4 +1,4 @@
-# The prompt, the same in zsh and PowerShell. Every symbol is plain text, so it
+# The prompt, the same in zsh and Git Bash. Every symbol is plain text, so it
 # looks right in any terminal and over SSH. All options: https://starship.rs/config
 "$schema" = 'https://starship.rs/config-schema.json'
 
