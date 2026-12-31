@@ -1,0 +1,40 @@
+name: lab
+on:
+  push:
+    branches: [claude/windows-zsh]
+permissions:
+  contents: read
+jobs:
+  windows-zsh:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      MISE_GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: winget source remove msstore
+      - name: Set up with PowerShell
+        shell: pwsh
+        run: ./setup.cmd -Yes *> setup.log; Get-Content setup.log -Tail 15
+      - name: Add zsh and tmux from MSYS2
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed zsh tmux 2>&1 | Select-Object -Last 5
+          New-Item -ItemType Directory -Force "$HOME\.config\dev-setup" | Out-Null
+          Copy-Item terminal\shell.zsh, terminal\path.zsh "$HOME\.config\dev-setup\"
+          foreach ($p in 'zsh-autosuggestions', 'zsh-syntax-highlighting') { if (-not (Test-Path "$HOME\.local\share\dev-setup\$p")) { "missing $p" } }
+          Set-Content -NoNewline "$HOME\.zshrc" "source ~/.config/dev-setup/shell.zsh`n"
+          python -m pip install -q pywinpty
+      - name: What zsh sees
+        shell: pwsh
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+          $env:HOME = $env:USERPROFILE; $env:MSYSTEM = 'UCRT64'; $env:MSYS2_PATH_TYPE = 'inherit'; $env:CHERE_INVOKING = '1'
+          C:\msys64\usr\bin\zsh.exe -lic "source tests/lab/zsh.sh"
+      - name: PowerShell numbers
+        shell: pwsh
+        run: pwsh -Command ". ./tests/lab/shell.ps1"
+      - name: In a pseudo-console
+        if: always()
+        shell: pwsh
+        run: python -u tests/lab/pty.py
