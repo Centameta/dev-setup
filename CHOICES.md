@@ -19,7 +19,7 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 | Checks before commits | [prek](https://github.com/j178/prek) (MIT) | One fast file that reads the common pre-commit format, so its many ready checks work. | `templates/starter/` |
 | Project starter | [Copier](https://github.com/copier-org/copier) (MIT) | Copies only the starter and can bring later improvements into old projects. GitHub's template button can't do either. | `copier.yml`, `templates/` |
 | Agent rules | [AGENTS.md](https://github.com/agentsmd/agents.md) (MIT) | One file that most coding agents read. `CLAUDE.md` points to it. | `rules/agents.md` |
-| Testing | GitHub Actions | Clean macOS, Ubuntu and Windows machines on every change. | `.github/workflows/test.yml` |
+| Testing | GitHub Actions | Clean macOS, Ubuntu and Windows machines, and Macs already in use. Started by hand while the repo is private, to save paid minutes. | `.github/workflows/test.yml` |
 
 ## Looked at and left out
 
