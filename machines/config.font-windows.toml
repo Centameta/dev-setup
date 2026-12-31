@@ -1,0 +1,3 @@
+# Used only when the font isn't installed yet.
+[bootstrap.packages]
+"winget:DEVCOM.JetBrainsMonoNerdFont" = "latest"

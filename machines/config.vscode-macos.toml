@@ -1,0 +1,3 @@
+# Used only when the Mac has no VS Code yet. One that is there stays as it is.
+[bootstrap.packages]
+"brew-cask:visual-studio-code" = "latest"

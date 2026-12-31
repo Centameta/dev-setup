@@ -82,7 +82,39 @@ if [ "$os" = windows ]; then
   DEV_SETUP_BASH="$(cygpath -m /bin/bash.exe | sed 's|/usr/bin/|/bin/|')"
   export DEV_SETUP_BASH
 fi
-if [ "$desktop" = 1 ]; then parts="$parts,desktop-$os"; fi
+
+# Where VS Code's own command is. Nothing when VS Code isn't installed. On a Mac
+# a "code" on the PATH can belong to another editor, so look for the app itself.
+find_code() {
+  local file
+  case "$os" in
+    macos) set -- "/Applications" "$HOME/Applications" ;;
+    linux) set -- "$(command -v code || true)" /snap/bin/code ;;
+    windows) set -- "$(command -v code || true)" \
+      "$(cygpath "$LOCALAPPDATA")/Programs/Microsoft VS Code/bin/code" \
+      "$(cygpath "$PROGRAMFILES")/Microsoft VS Code/bin/code" ;;
+  esac
+  for file in "$@"; do
+    if [ "$os" = macos ]; then file="$file/Visual Studio Code.app/Contents/Resources/app/bin/code"; fi
+    if [ -x "$file" ]; then
+      echo "$file"
+      return
+    fi
+  done
+}
+has_font() {
+  local folder
+  for folder in "$HOME/Library/Fonts" /Library/Fonts "$HOME/.local/share/fonts" /usr/share/fonts /usr/local/share/fonts; do
+    if [ -d "$folder" ] && [ -n "$(find "$folder" -name 'JetBrainsMonoNerdFont-Regular.ttf' 2>/dev/null)" ]; then return 0; fi
+  done
+  return 1
+}
+if [ "$desktop" = 1 ]; then
+  parts="$parts,desktop-$os"
+  code="$(find_code)"
+  if [ -z "$code" ]; then parts="$parts,vscode-$os"; fi
+  if ! has_font; then parts="$parts,font-$os"; fi
+fi
 
 # mise does the work. Reading its settings from this repo keeps your own mise
 # settings out of the run.
@@ -119,6 +151,10 @@ run_mise() {
   (cd / && MISE_CONFIG_DIR="$repo/machines" MISE_ENV="$parts" MISE_LOCKED=1 "$mise" "$@")
 }
 
+# The dry run reads this repo's tool lists as if they were in place already, and
+# mise warns about them unless the home folder is trusted. It only looks.
+plan_mise() { MISE_TRUSTED_CONFIG_PATHS="$HOME" run_mise bootstrap --dry-run "$@"; }
+
 # Windows keeps the list of folders with programs in the registry. Adding ours
 # there makes the tools work in every program, not only in Git Bash.
 windows_path() {
@@ -152,6 +188,33 @@ own_shell_files() {
   for file in $shell_files; do
     if [ -s "$HOME/$file" ] && ! grep -q 'mise:dev-setup' "$HOME/$file"; then echo "$file"; fi
   done
+}
+
+# What the lines in a shell file do, so you can see what you would miss. Values
+# are never shown, because they can be passwords or keys.
+describe_lines() {
+  awk '
+    function tell(what) {
+      if (!(what in told)) { told[what] = 1; printf "      line %d: %s\n", NR, what }
+    }
+    function word(text) { sub(/[^A-Za-z0-9_.:-].*/, "", text); return text }
+    /^[ \t]*(#|$)/ { next }
+    {
+      line = $0
+      sub(/^[ \t]+/, "", line)
+      count = split("brew nvm pyenv rbenv conda cargo sdkman oh-my-zsh powerlevel10k p10k starship oh-my-posh fzf zoxide direnv asdf mise bun pnpm volta gcloud", tools, " ")
+      for (i = 1; i <= count; i++)
+        if (line ~ /^(eval|source|\.|\[|if|test|export|__conda)/ && index(tolower(line), tools[i])) { tell("sets up " tools[i]); break }
+    }
+    line ~ /^alias / { sub(/^alias +(-g +|-s +)?/, "", line); aliases = aliases " " word(line); next }
+    line ~ /^((export|typeset -x|declare -x) +)?(PATH|path)\+?=/ { tell("changes PATH"); next }
+    line ~ /^(export|typeset -x|declare -x) +[A-Za-z_]/ {
+      sub(/^(export|typeset -x|declare -x) +/, "", line); tell("sets " word(line)); next
+    }
+    line ~ /^export / { tell("sets variables from a command"); next }
+    line ~ /^(function +[A-Za-z_]|[A-Za-z_][A-Za-z0-9_-]* *\(\))/ { sub(/^function +/, "", line); tell("defines " word(line) "()") }
+    END { if (aliases) printf "      aliases:%s\n", aliases }
+  ' "$1"
 }
 
 # Files this setup adds lines to that are links to a file somewhere else.
@@ -218,17 +281,25 @@ get_mise
 own="$(own_shell_files)"
 if [ -n "$own" ] && [ "$keep" = 0 ]; then
   say "Your current shell files start fresh. Copies of the old ones go to $previous:"
-  for file in $own; do say "  ~/$file"; done
+  for file in $own; do
+    say "  ~/$file"
+    describe_lines "$HOME/$file"
+  done
+  say "Need one of these lines later? Copy it from there to ~/.config/dev-setup/local.sh"
   say "(Use --keep to keep their lines and add this setup after them.)"
 fi
 linked="$(linked_files)"
 say "The plan:"
+if [ "$desktop" = 1 ]; then
+  if [ -n "$code" ]; then say "keep the VS Code you have, only its settings and extensions change"; fi
+  if [ "$os" = macos ]; then say "add the Zellij app to ~/Applications"; else say "add Zellij to your apps"; fi
+fi
 if [ -n "$linked" ]; then
   # mise doesn't write through links, so it can't preview these files either.
   for file in $linked; do say "turn the link ~/$file into a normal file, then add the setup's lines"; done
-  run_mise bootstrap --dry-run --skip dotfiles 2>&1 | grep -v '^install font'
+  plan_mise --skip dotfiles 2>&1 | grep -v '^install font'
 else
-  run_mise bootstrap --dry-run 2>&1 | grep -v '^install font'
+  plan_mise 2>&1 | grep -v '^install font'
 fi
 if [ "$os" = windows ]; then say "add ~/.local/bin and the mise tools to your Path"; fi
 if [ "$command" = preview ]; then
@@ -292,15 +363,8 @@ fi
 if [ "$desktop" = 1 ]; then
   run_mise exec -- zellij setup --install-desktop-entry ||
     say "Couldn't add Zellij to your apps. Start it with: zellij terminal"
-  code="$(command -v code || true)"
-  if [ -z "$code" ] && [ "$os" = macos ]; then
-    code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
-  elif [ -z "$code" ] && [ "$os" = windows ]; then
-    code="$(cygpath "$LOCALAPPDATA")/Programs/Microsoft VS Code/bin/code"
-  elif [ -z "$code" ]; then
-    code=/snap/bin/code
-  fi
-  if [ -x "$code" ]; then
+  code="$(find_code)"
+  if [ -n "$code" ]; then
     while read -r extension; do
       "$code" --install-extension "$extension" </dev/null >/dev/null 2>&1 ||
         say "Couldn't install the editor extension $extension"

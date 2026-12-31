@@ -1,0 +1,3 @@
+# Used only when there is no VS Code yet. One that is there stays as it is.
+[bootstrap.packages]
+"snap:code" = { classic = true }

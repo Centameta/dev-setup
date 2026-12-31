@@ -20,3 +20,6 @@
 	verbose = true
 [core]
 	autocrlf = input
+# Git's other place for your own settings. Read again here, so it wins too.
+[include]
+	path = ~/.config/git/config

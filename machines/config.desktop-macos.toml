@@ -1,8 +1,4 @@
-# A Mac's apps, font and editor settings.
-[bootstrap.packages]
-"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
-"brew-cask:visual-studio-code" = "latest"
-
+# Editor settings for a Mac.
 [dotfiles]
 "~/Library/Application Support/Code/User/settings.json" = { mode = "track" }
 # The terminal inside VS Code matches Zellij. Other settings are only filled in where you have none.
