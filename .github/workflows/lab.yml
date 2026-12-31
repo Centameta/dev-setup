@@ -1,0 +1,29 @@
+name: lab
+on:
+  push:
+    branches: [claude/lab-git-bash]
+permissions:
+  contents: read
+jobs:
+  git-bash:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: winget source remove msstore
+      - run: ./setup --yes
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+      - name: Numbers
+        timeout-minutes: 4
+        run: |
+          p="$(powershell.exe -NoProfile -Command '[Environment]::GetEnvironmentVariable("Path","User") + ";" + [Environment]::GetEnvironmentVariable("Path","Machine")' | tr -d '\r\n')"
+          echo "NEWPATH=$p" >> "$GITHUB_ENV"
+          PATH="$(cygpath -p "$p")" "/c/Program Files/Git/bin/bash.exe" -lic "source tests/lab/numbers.sh" </dev/null
+      - name: In a pseudo-console
+        if: always()
+        timeout-minutes: 6
+        run: |
+          python -m venv /tmp/v && /tmp/v/Scripts/python -m pip install -q pywinpty
+          /tmp/v/Scripts/python -u tests/lab/pty.py
