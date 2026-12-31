@@ -35,5 +35,5 @@ new-project() {
 [ -t 0 ] && command -v fzf >/dev/null && eval "$(fzf "--$this_shell")"
 
 export STARSHIP_CONFIG="$HOME/.config/dev-setup/starship.toml"
-command -v starship >/dev/null && eval "$(starship init "$this_shell")"
+command -v starship >/dev/null && eval "$(starship init "$this_shell" --print-full-init)"
 unset this_shell
