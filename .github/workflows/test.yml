@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Nobody is here to accept the Microsoft Store's terms, so leave the store out.
+      - run: winget source remove msstore
       - run: tests/test.ps1
         shell: pwsh
         env:

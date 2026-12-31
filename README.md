@@ -26,6 +26,8 @@ git clone https://github.com/Centameta/dev-setup.git $HOME\dev-setup
 & $HOME\dev-setup\setup.cmd
 ```
 
+If winget asks you to accept its source terms, read them and answer there.
+
 The setup shows its plan and asks before it changes anything. It asks for your Git name and email if Git doesn't know them; they stay on your machine.
 
 ## Commands

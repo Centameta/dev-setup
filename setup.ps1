@@ -99,6 +99,10 @@ if ($Command -eq 'update') {
 if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     Stop-Setup 'winget is missing. Install "App Installer" from the Microsoft Store first.'
 }
+# The first use of winget on a PC asks you to accept the Microsoft Store's terms.
+# That answer is yours, so let winget ask here, before mise uses it.
+winget list --id Git.Git --exact
+if ($LASTEXITCODE -ne 0) { Stop-Setup 'winget is not ready, see above' }
 Get-Mise
 Write-Host 'The plan:'
 Invoke-Mise bootstrap --dry-run
