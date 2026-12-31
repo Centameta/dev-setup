@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: tests/test.sh
         env:
+          DISPLAY: ":0" # counts as a machine with a screen
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
   # Nothing installed but Git and curl, as on a new Ubuntu without a screen.
