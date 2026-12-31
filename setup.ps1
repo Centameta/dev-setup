@@ -36,18 +36,19 @@ function Get-Mise {
     }
     $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
     $version = $pins['version']
-    $script:Mise = "$HOME\.cache\dev-setup\mise-$version\mise.exe"
+    $folder = "$HOME\.cache\dev-setup\mise-$version"
+    $script:Mise = "$folder\mise\bin\mise.exe"
     if (Test-Path $Mise) { return }
     Write-Host "Downloading mise $version, the tool that does the setup..."
-    New-Item -ItemType Directory -Force (Split-Path $Mise) | Out-Null
+    New-Item -ItemType Directory -Force $folder | Out-Null
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $ProgressPreference = 'SilentlyContinue'
-    Invoke-WebRequest -UseBasicParsing -OutFile "$Mise.download" `
-        "https://github.com/jdx/mise/releases/download/v$version/mise-v$version-windows-$arch.exe"
-    if ((Get-FileHash "$Mise.download" -Algorithm SHA256).Hash -ne $pins["windows-$arch"]) {
+    Invoke-WebRequest -UseBasicParsing -OutFile "$folder\mise.zip" `
+        "https://github.com/jdx/mise/releases/download/v$version/mise-v$version-windows-$arch.zip"
+    if ((Get-FileHash "$folder\mise.zip" -Algorithm SHA256).Hash -ne $pins["windows-$arch"]) {
         Stop-Setup "the mise download doesn't match its checksum"
     }
-    Move-Item "$Mise.download" $Mise
+    Expand-Archive "$folder\mise.zip" $folder -Force
 }
 
 function Invoke-Mise {
@@ -121,7 +122,7 @@ if (-not (Test-Path "$State\checkpoint")) {
     Set-Content "$State\checkpoint" $Matches[1]
 }
 
-Copy-Item $Mise "$HOME\.local\bin\mise.exe" -Force
+Copy-Item "$(Split-Path $Mise)\*.exe" "$HOME\.local\bin" -Force
 Invoke-Mise bootstrap --yes
 if ($LASTEXITCODE -ne 0) {
     Stop-Setup 'a step failed, see above. Run setup.cmd again to continue, or setup.cmd undo to go back.'
