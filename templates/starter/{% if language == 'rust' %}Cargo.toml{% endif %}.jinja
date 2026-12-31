@@ -6,3 +6,27 @@ description = {{ description | tojson }}
 publish = false
 
 [dependencies]
+
+# "mise run check" turns every warning into an error. With more than one crate,
+# move these to [workspace.lints] and give each crate "lints.workspace = true".
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+# Crashes and leftovers
+unwrap_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+# Errors that get hidden
+let_underscore_must_use = "warn"
+map_err_ignore = "warn"
+# Numbers that change silently when they don't fit
+cast_possible_truncation = "warn"
+cast_possible_wrap = "warn"
+cast_sign_loss = "warn"
+# Exceptions need a reason
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+undocumented_unsafe_blocks = "warn"

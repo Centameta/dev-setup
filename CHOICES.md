@@ -21,7 +21,7 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 | Checks for Python | [ruff](https://github.com/astral-sh/ruff), [ty](https://github.com/astral-sh/ty), [pytest](https://github.com/pytest-dev/pytest) (all MIT) | Two fast tools replace Black, isort, flake8 and mypy. They also stop SQL built from text, hidden errors, calls without a time limit and functions without types. | `templates/starter/` |
 | Checks for TypeScript | [Biome](https://github.com/biomejs/biome) (MIT or Apache 2.0), the TypeScript compiler, Node's own test runner | One tool instead of Prettier and ESLint. It also stops `any` and promises nobody waits for. | `templates/starter/` |
 | Checks for C++ | clang-format, CMake presets, Ninja | One command builds with every warning as an error, then tests. The editor reads the same build. | `templates/starter/` |
-| Checks for Rust | rustfmt, Clippy, `cargo test` | The language's own tools, with every warning as an error. | `templates/starter/` |
+| Checks for Rust | rustfmt, Clippy, `cargo test` | The language's own tools, with every warning as an error. Clippy also stops `unwrap` and `panic!` outside tests, hidden errors, numbers cut short without notice, and unsafe code without a reason. | `templates/starter/` |
 | Agent rules | [AGENTS.md](https://github.com/agentsmd/agents.md) (MIT) | One file that most coding agents read. `CLAUDE.md` points to it. | `rules/agents.md` |
 | Testing | GitHub Actions | Clean macOS, Ubuntu and Windows machines, and Macs already in use. Started by hand after a change to the setup or the starter. | `.github/workflows/test.yml` |
 
@@ -33,7 +33,7 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 - **PowerShell 7, and zsh from MSYS2, on Windows:** PowerShell worked in our tests but is a second set of commands and settings. MSYS2 is a second Unix layer beside Git Bash, with its own home folder.
 - **NixOS:** the fixed versions and the one command already make machines the same, on systems you don't have to replace.
 - **A container per project:** each project already names its exact tools. For a separate place to work, run `./setup --no-desktop` in an Ubuntu container.
-- **Written style rules per language:** the checks above enforce them, so nobody has to remember them. `rules/agents.md` holds only what a tool can't check.
+- **Written style rules per language:** the checks above enforce them, so nobody has to remember them. `rules/agents.md`, and `rules/rust.md` for Rust, hold only what a tool can't check.
 - **A `development` branch, change log and contributing guide in every project:** one protected `main`, small pull requests and GitHub's own release notes do the same with less to keep up.
 - **A plugin manager, Oh My Zsh:** too much for two plugins.
 - **A password store (fnox, SOPS):** add one to a project when it first has a secret to share.

@@ -10,4 +10,7 @@
 
 <!-- Add what the code can't show: how to run and release it, where its data lives, what must not be touched. -->
 
-{% include 'rules/agents.md' -%}
+{% include 'rules/agents.md' %}
+{%- if language == 'rust' %}
+{% include 'rules/rust.md' %}
+{%- endif -%}
