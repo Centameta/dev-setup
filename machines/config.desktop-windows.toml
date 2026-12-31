@@ -1,8 +1,4 @@
-# Apps, font and editor settings for Windows.
-[bootstrap.packages]
-"winget:DEVCOM.JetBrainsMonoNerdFont" = "latest"
-"winget:Microsoft.VisualStudioCode" = "latest"
-
+# Editor settings for Windows.
 [dotfiles]
 "~/AppData/Roaming/Code/User/settings.json" = { mode = "track" }
 # The terminal inside VS Code matches Zellij. Other settings are only filled in where you have none.

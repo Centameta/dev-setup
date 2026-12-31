@@ -27,6 +27,18 @@ jobs:
           DISPLAY: ":0" # counts as a machine with a screen
           MISE_GITHUB_TOKEN: ${{ github.token }}
 
+  # A Mac that somebody already works on, and one without Homebrew.
+  used-mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [hand, brew, bare]
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: tests/used-mac.sh ${{ matrix.kind }}
+
   # Nothing installed but Git and curl, as on a new Ubuntu without a screen.
   bare-ubuntu:
     runs-on: ubuntu-latest

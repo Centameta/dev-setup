@@ -1,8 +1,4 @@
-# Apps, font and editor settings for Ubuntu with a screen. Left out on servers.
-[bootstrap.packages]
-"brew-cask:font-jetbrains-mono-nerd-font" = "latest" # mise puts it in ~/.local/share/fonts
-"snap:code" = { classic = true }
-
+# Editor settings for Ubuntu with a screen. Left out on servers.
 [dotfiles]
 "~/.config/Code/User/settings.json" = { mode = "track" }
 # The terminal inside VS Code matches Zellij. Other settings are only filled in where you have none.
