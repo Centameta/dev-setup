@@ -191,14 +191,18 @@ own_shell_files() {
 }
 
 # What the lines in a shell file do, so you can see what you would miss. Values
-# are never shown, because they can be passwords or keys.
+# are never shown, because they can be passwords or keys. Lines that every new
+# Ubuntu account starts with are left out.
 describe_lines() {
-  awk '
+  local stock="/etc/skel/${1##*/}"
+  [ -r "$stock" ] || stock=/dev/null
+  awk -v stock="$stock" '
+    BEGIN { while ((getline line < stock) > 0) known[line] = 1 }
     function tell(what) {
       if (!(what in told)) { told[what] = 1; printf "      line %d: %s\n", NR, what }
     }
     function word(text) { sub(/[^A-Za-z0-9_.:-].*/, "", text); return text }
-    /^[ \t]*(#|$)/ { next }
+    /^[ \t]*(#|$)/ || $0 in known { next }
     {
       line = $0
       sub(/^[ \t]+/, "", line)
@@ -301,6 +305,14 @@ if [ -n "$own" ] && [ "$keep" = 0 ]; then
   done
   say "Need one of these lines later? Copy it from there to ~/.config/dev-setup/local.sh"
   say "(Use --keep to keep their lines and add this setup after them.)"
+fi
+if [ "$os" != windows ] && [ "$(basename "$(login_shell)")" = bash ]; then
+  say "Your terminal changes from bash to zsh. Your bash files stay as they are, but zsh doesn't read them."
+  for file in .profile .bash_profile .bash_login .bashrc .bash_aliases; do
+    lines="$(if [ -s "$HOME/$file" ]; then describe_lines "$HOME/$file"; fi)"
+    if [ -n "$lines" ]; then say "  ~/$file" && say "$lines"; fi
+  done
+  say "Need one of these lines in zsh? Copy it to ~/.config/dev-setup/local.sh"
 fi
 linked="$(linked_files)"
 say "The plan:"
