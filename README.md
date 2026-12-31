@@ -29,7 +29,7 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 | --- | --- |
 | `./setup` | Shows the plan, asks, then sets up. Safe to run again. |
 | `./setup preview` | Shows the plan and changes nothing. |
-| `./setup undo` | Puts your settings files and login shell back as they were. Installed apps and tools stay. |
+| `./setup undo` | Puts your settings files, login shell and `Ctrl+Alt+T` back as they were. Installed apps and tools stay. |
 | `./setup update` | Gets the newest version of this repo and sets up again. |
 
 - **Your old shell files** (zsh, or bash on Windows) start fresh, because leftovers are the usual reason two machines behave differently. Copies go to `~/.local/share/dev-setup/previous`. The preview lists what the old lines set, without their values. Copy what you still need into `~/.config/dev-setup/local.sh`, or use `./setup --keep` to keep all of it.
@@ -38,7 +38,7 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 
 ## Every day
 
-- **Terminal:** open Zellij from your apps. On a Mac, press `Cmd+Space` and type `Zellij`. Press `Ctrl+g`, then follow the hints at the bottom for tabs, panes and sessions.
+- **Terminal:** open Zellij from your apps, or with `Ctrl+Alt+T` on Ubuntu. On a Mac, press `Cmd+Space` and type `Zellij`. Press `Ctrl+g`, then follow the hints at the bottom for tabs, panes and sessions.
 - **VS Code's terminal** looks and works the same. Zellij doesn't start in it by itself, because VS Code has its own tabs and panes. Type `zellij` there to open a session.
 - **Search history:** `Ctrl+R`. **Find a file:** `Ctrl+T`. **Accept a grey suggestion** (macOS and Ubuntu): Right arrow.
 - **Short commands:** `gs` status, `ga` add, `gc` commit, `gd` diff, `gl` log, `gp` push, `gu` pull, `mkcd` make a folder and enter it.

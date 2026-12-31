@@ -237,6 +237,51 @@ linked_files() {
   done
 }
 
+# What Ctrl+Alt+T opens on Ubuntu's desktop (GNOME). Other desktops have no such setting.
+terminal_key=org.gnome.desktop.default-applications.terminal
+has_terminal_key() {
+  [ "$os" = linux ] && command -v gsettings >/dev/null &&
+    gsettings get org.gnome.settings-daemon.plugins.media-keys terminal >/dev/null 2>&1 &&
+    gsettings get "$terminal_key" exec >/dev/null 2>&1
+}
+# The same command as Zellij's entry in your apps, which stays right after updates.
+zellij_window() {
+  sed -n 's/^Exec=//p' "$HOME/.local/share/applications/dev.zellij.Zellij.desktop" 2>/dev/null | head -n 1
+}
+set_terminal_key() {
+  local window name
+  has_terminal_key || return 0
+  window="$(zellij_window)"
+  [ -n "$window" ] || return 0
+  if [ ! -f "$state/terminal-exec" ]; then
+    for name in exec exec-arg; do gsettings get "$terminal_key" "$name" >"$state/terminal-$name"; done
+  fi
+  gsettings set "$terminal_key" exec "'$window'" 2>/dev/null || true
+  gsettings set "$terminal_key" exec-arg "'-e'" 2>/dev/null || true
+  # Without a desktop session gsettings can fail and still report success.
+  [ "$(gsettings get "$terminal_key" exec)" = "'$window'" ] ||
+    say "Couldn't make Ctrl+Alt+T open Zellij. Run ./setup again on the machine's own screen."
+}
+undo_terminal_key() {
+  local name old
+  [ -f "$state/terminal-exec" ] || return 0
+  # Leave it alone if you chose another terminal since.
+  if has_terminal_key && [[ "$(gsettings get "$terminal_key" exec)" == *"/zellij terminal'" ]]; then
+    for name in exec exec-arg; do
+      old="$(cat "$state/terminal-$name")"
+      if [ "$old" = "$(GSETTINGS_BACKEND=memory gsettings get "$terminal_key" "$name")" ]; then
+        gsettings reset "$terminal_key" "$name"
+      else
+        gsettings set "$terminal_key" "$name" "$old"
+      fi
+    done
+    if [ "$(gsettings get "$terminal_key" exec)" != "$(cat "$state/terminal-exec")" ]; then
+      say "Couldn't put Ctrl+Alt+T back. Run this on the machine's own screen: gsettings reset $terminal_key exec"
+    fi
+  fi
+  rm -f "$state/terminal-exec" "$state/terminal-exec-arg"
+}
+
 # local.sh stays on undo, so leave it out of the list of files that go.
 without_local() { grep -v 'dev-setup/local\.sh ' || true; }
 
@@ -246,6 +291,7 @@ undo() {
   say "These settings files go back to how they were before the first setup:"
   run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --dry-run | without_local
   confirm "Undo the setup?"
+  undo_terminal_key
   run_mise exec -- zellij setup --uninstall-desktop-entry >/dev/null 2>&1 || true
   # local.sh is yours and may be newer than the first setup, so it stays.
   local mine=""
@@ -336,6 +382,7 @@ say "The plan:"
 if [ "$desktop" = 1 ]; then
   if [ -n "$code" ]; then say "keep the VS Code you have, only its settings and extensions change"; fi
   if [ "$os" = macos ]; then say "add the Zellij app to ~/Applications"; else say "add Zellij to your apps"; fi
+  if has_terminal_key; then say "make Ctrl+Alt+T open Zellij"; fi
 fi
 if [ -n "$linked" ]; then
   # mise doesn't write through links, so it can't preview these files either.
@@ -406,6 +453,7 @@ fi
 if [ "$desktop" = 1 ]; then
   run_mise exec -- zellij setup --install-desktop-entry ||
     say "Couldn't add Zellij to your apps. Start it with: zellij terminal"
+  set_terminal_key
   code="$(find_code)"
   if [ -n "$code" ]; then
     while read -r extension; do
