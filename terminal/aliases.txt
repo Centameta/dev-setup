@@ -1,0 +1,8 @@
+# Short commands, one per line: name, then command. zsh and PowerShell both read this file.
+gs git status --short --branch
+ga git add
+gc git commit
+gd git diff
+gl git log --oneline --graph -20
+gp git push
+gu git pull

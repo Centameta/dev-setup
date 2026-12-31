@@ -26,16 +26,13 @@ zle -N down-line-or-beginning-search
 bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
 bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
 
-# Aliases. Keep this list the same as the one in shell.ps1.
+# Short commands: the shared ones from aliases.txt, then the ones that differ by system.
+while read -r name command; do
+  [[ -n "$command" && "$name" != '#' ]] && alias "$name=$command"
+done <"$HOME/.config/dev-setup/aliases.txt"
+unset name command
 alias ll='ls -lh'
 alias la='ls -lAh'
-alias gs='git status --short --branch'
-alias ga='git add'
-alias gc='git commit'
-alias gd='git diff'
-alias gl='git log --oneline --graph -20'
-alias gp='git push'
-alias gu='git pull'
 mkcd() { mkdir -p -- "$1" && cd -- "$1"; }
 
 # new-project <folder>: start a project from the shared starter.

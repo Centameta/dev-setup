@@ -39,7 +39,7 @@ Test-That 'tools work in a new PowerShell' {
     Invoke-NewShell 'foreach ($t in "mise","starship","zellij","fzf","rg","fd","jq","gh","uv","copier","prek","betterleaks","node","python","cargo") { & $t --version | Out-Null; if ($LASTEXITCODE) { throw $t } }'
 }
 Test-That 'tools come from this setup' { Invoke-NewShell 'if ((node --version) -notlike "v26*") { throw (Get-Command node).Source }' }
-Test-That 'aliases work' { Invoke-NewShell 'if ((Get-Command gl).CommandType -ne "Function") { throw "gl" }' }
+Test-That 'aliases work' { Invoke-NewShell 'if ((Get-Command gl).Definition -notmatch "--graph") { throw "gl" }; gs | Out-Null' }
 Test-That 'prompt shows the folder' { Invoke-NewShell 'cd C:\Windows; if ((prompt | Out-String) -notmatch "Windows") { throw (prompt) }' }
 Test-That 'Zellij accepts its settings' { Invoke-NewShell '$o = zellij setup --check | Out-String; $o; if ($o -notmatch "Well defined") { throw $o }' }
 Test-That 'your own Git settings win' { Assert-Same (git config --global --includes pull.ff) 'true' }

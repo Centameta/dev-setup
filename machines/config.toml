@@ -41,6 +41,7 @@ login_shell = "zsh"
 "~/.config/mise/conf.d/dev-setup-tools.toml" = { source = "conf.d/tools.toml", mode = "copy" }
 "~/.config/mise/conf.d/dev-setup-languages.toml" = { source = "conf.d/languages.toml", mode = "copy" }
 "~/.config/dev-setup/starship.toml" = { source = "../terminal/starship.toml", mode = "copy" }
+"~/.config/dev-setup/aliases.txt" = { source = "../terminal/aliases.txt", mode = "copy" }
 "~/.config/dev-setup/gitconfig" = { source = "../terminal/gitconfig", mode = "copy" }
 
 # "track" lets undo put these back exactly as they were.
