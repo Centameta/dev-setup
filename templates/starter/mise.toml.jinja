@@ -1,0 +1,16 @@
+# The tools and commands of this project, the same for everyone and for CI.
+[tools]
+prek = "0.6.2"
+betterleaks = "2.0.3"
+{%- if language == 'python' %}
+python = "3.14"
+uv = "0.14.0"
+{%- elif language == 'rust' %}
+rust = { version = "1.101.0", components = "rustfmt,clippy" }
+{%- elif language == 'node' %}
+node = "26"
+{%- endif %}
+
+[tasks.check]
+description = "Run every check on every file"
+run = "prek run --all-files"

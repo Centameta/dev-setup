@@ -1,0 +1,8 @@
+# A Mac's apps, font and editor settings.
+[bootstrap.packages]
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest"
+"brew-cask:visual-studio-code" = "latest"
+
+[dotfiles]
+"~/Library/Application Support/Code/User/settings.json" = { mode = "track" }
+"~/Library/Application Support/Code/User/settings.json/dev-setup" = { source = "../editor/settings.json", merge = "missing", format = "jsonc" }

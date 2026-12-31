@@ -1,0 +1,11 @@
+name: Idea
+description: Something new or better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What problem does it solve? }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes: { label: How would we know it's done? }

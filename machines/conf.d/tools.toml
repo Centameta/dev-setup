@@ -1,0 +1,14 @@
+# Command-line tools, the same version on every machine.
+# mise.lock holds the exact download and checksum for each system.
+[tools]
+starship = "1.28.1"   # prompt
+zellij = "0.46.2"     # terminal window, tabs, panes and sessions
+fzf = "0.77.0"        # fuzzy search, also behind Ctrl+R
+ripgrep = "16.0.0"    # fast text search
+fd = "10.5.2"         # fast file search
+jq = "1.8.2"          # read JSON
+gh = "2.108.0"        # GitHub sign-in, pull requests
+uv = "0.14.0"         # Python packages and tools
+copier = "9.19.3"     # new projects from the starter
+prek = "0.6.2"        # checks before each commit
+betterleaks = "2.0.3" # finds secrets before they reach Git

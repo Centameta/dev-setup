@@ -1,0 +1,8 @@
+charliermarsh.ruff
+editorconfig.editorconfig
+llvm-vs-code-extensions.vscode-clangd
+ms-python.python
+ms-vscode-remote.remote-ssh
+rust-lang.rust-analyzer
+tamasfe.even-better-toml
+usernamehw.errorlens

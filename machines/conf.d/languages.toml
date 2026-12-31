@@ -1,0 +1,9 @@
+# Default languages. A project can ask for another version in its own mise.toml.
+[tools]
+node = "26.15.1"
+python = "3.14.11"
+rust = "1.101.0"
+
+[settings]
+# Let a project's own rust-toolchain.toml choose its Rust version.
+idiomatic_version_file_enable_tools = ["rust"]

@@ -1,0 +1,233 @@
+#!/usr/bin/env bash
+# Sets up a Mac or Ubuntu machine. Windows uses setup.cmd.
+# Works with the bash 3.2 that every Mac ships with.
+set -euo pipefail
+
+usage() {
+  cat <<'TEXT'
+usage: ./setup [command] [options]
+
+  ./setup            show the plan, ask, then set this machine up
+  ./setup preview    show the plan and change nothing
+  ./setup undo       put your settings files and login shell back
+  ./setup update     get the newest version of this repo, then set up again
+
+  --yes              don't ask before applying
+  --keep             keep the lines in your current zsh files
+  --no-desktop       leave out the font, editor and terminal window (servers)
+TEXT
+}
+
+say() { printf '%s\n' "$*"; }
+die() {
+  printf 'dev-setup: %s\n' "$*" >&2
+  exit 1
+}
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+state="$HOME/.local/state/dev-setup"
+previous="$HOME/.local/share/dev-setup/previous"
+config="$HOME/.config/dev-setup"
+
+command=apply yes=0 keep=0 desktop=auto
+for arg in "$@"; do
+  case "$arg" in
+    preview | undo | update) command="$arg" ;;
+    --yes) yes=1 ;;
+    --keep) keep=1 ;;
+    --no-desktop) desktop=0 ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+case "$(uname -s)" in
+  Darwin) os=macos ;;
+  Linux) os=linux ;;
+  *) die "this system isn't supported. On Windows, run setup.cmd." ;;
+esac
+case "$(uname -m)" in
+  arm64 | aarch64) arch=arm64 ;;
+  x86_64) arch=x64 ;;
+  *) die "this processor isn't supported: $(uname -m)" ;;
+esac
+if [ "$os" = linux ] && ! command -v apt-get >/dev/null; then
+  die "on Linux this setup needs Ubuntu or Debian"
+fi
+
+if [ "$desktop" = auto ]; then
+  desktop=1
+  if [ "$os" = linux ] && [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] &&
+    ! ls /usr/share/xsessions/*.desktop /usr/share/wayland-sessions/*.desktop >/dev/null 2>&1; then
+    desktop=0
+  fi
+fi
+parts="unix"
+if [ "$desktop" = 1 ]; then parts="unix,desktop-$os"; fi
+
+# mise does the work. Reading its settings from this repo keeps your own mise
+# settings out of the run.
+get_mise() {
+  local version sum tmp
+  version="$(awk '$1 == "version" { print $2 }' "$repo/machines/mise-version.txt")"
+  sum="$(awk -v key="$os-$arch" '$1 == key { print $2 }' "$repo/machines/mise-version.txt")"
+  mise="$HOME/.cache/dev-setup/mise-$version"
+  if [ -x "$mise" ]; then return; fi
+  command -v curl >/dev/null || die "curl is missing. Run: sudo apt-get install -y curl"
+  say "Downloading mise $version, the tool that does the setup..."
+  mkdir -p "$HOME/.cache/dev-setup"
+  tmp="$mise.download"
+  curl -fsSL --retry 3 -o "$tmp" \
+    "https://github.com/jdx/mise/releases/download/v$version/mise-v$version-$os-$arch"
+  if command -v sha256sum >/dev/null; then
+    echo "$sum  $tmp" | sha256sum -c - >/dev/null || die "the mise download doesn't match its checksum"
+  else
+    echo "$sum  $tmp" | shasum -a 256 -c - >/dev/null || die "the mise download doesn't match its checksum"
+  fi
+  chmod +x "$tmp"
+  mv "$tmp" "$mise"
+}
+
+run_mise() {
+  (cd / && MISE_CONFIG_DIR="$repo/machines" MISE_ENV="$parts" "$mise" "$@")
+}
+
+login_shell() {
+  if [ "$os" = macos ]; then
+    dscl . -read "/Users/$(id -un)" UserShell | awk '{ print $2 }'
+  else
+    getent passwd "$(id -un)" | cut -d: -f7
+  fi
+}
+
+# Zsh files that hold your own lines, not only ours.
+own_zsh_files() {
+  local file
+  for file in .zshenv .zprofile .zshrc; do
+    if [ -s "$HOME/$file" ] && ! grep -q 'mise:dev-setup' "$HOME/$file"; then echo "$file"; fi
+  done
+}
+
+undo() {
+  [ -f "$state/checkpoint" ] || die "there is nothing to undo on this machine"
+  get_mise
+  say "These settings files go back to how they were before the first setup:"
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --dry-run
+  confirm "Undo the setup?"
+  if [ -x "$HOME/.local/bin/zellij" ]; then
+    "$HOME/.local/bin/zellij" setup --uninstall-desktop-entry >/dev/null 2>&1 || true
+  fi
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --yes
+  local before
+  before="$(cat "$state/login-shell")"
+  if [ "$before" != "$(login_shell)" ]; then
+    if [ "$(id -u)" = 0 ]; then chsh -s "$before"; else sudo chsh -s "$before" "$(id -un)"; fi
+  fi
+  rm -f "$state/checkpoint" "$state/login-shell"
+  say "Done. Open a new terminal. The installed apps and tools are still there."
+}
+
+confirm() {
+  if [ "$yes" = 1 ]; then return; fi
+  [ -t 0 ] || die "can't ask here. Add --yes to go ahead without asking."
+  local answer
+  read -r -p "$1 [y/N] " answer
+  case "$answer" in
+    y | Y | yes) ;;
+    *)
+      say "Nothing was changed."
+      exit 0
+      ;;
+  esac
+}
+
+if [ "$command" = undo ]; then
+  undo
+  exit 0
+fi
+if [ "$command" = update ]; then
+  git -C "$repo" pull --ff-only
+  args=()
+  if [ "$yes" = 1 ]; then args+=(--yes); fi
+  exec "$repo/setup" ${args[@]+"${args[@]}"}
+fi
+
+get_mise
+
+own="$(own_zsh_files)"
+if [ -n "$own" ] && [ "$keep" = 0 ]; then
+  say "Your current zsh files start fresh. Copies of the old ones go to $previous:"
+  for file in $own; do say "  ~/$file"; done
+  say "(Use --keep to keep their lines and add this setup after them.)"
+fi
+say "The plan:"
+run_mise bootstrap --dry-run
+if [ "$command" = preview ]; then
+  say "This was a preview. Nothing was changed."
+  exit 0
+fi
+confirm "Set up this machine?"
+
+mkdir -p "$state" "$config" "$HOME/.local/bin"
+if [ ! -f "$state/checkpoint" ]; then
+  # Save every settings file as it is now, so undo can bring it back.
+  saved="$(run_mise dot save --description "before dev-setup" 2>&1)" || die "$saved"
+  number="$(printf '%s\n' "$saved" | sed -n 's/.*checkpoint \([0-9][0-9]*\).*/\1/p' | head -n 1)"
+  [ -n "$number" ] || die "couldn't save your current settings: $saved"
+  login_shell >"$state/login-shell"
+  echo "$number" >"$state/checkpoint"
+fi
+if [ -n "$own" ] && [ "$keep" = 0 ]; then
+  mkdir -p "$previous"
+  chmod 700 "$previous"
+  for file in $own; do
+    cp -p "$HOME/$file" "$previous/$file"
+    : >"$HOME/$file"
+  done
+fi
+
+install -m 755 "$mise" "$HOME/.local/bin/mise"
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+if ! run_mise bootstrap --yes; then
+  die "a step failed, see above. Run ./setup again to continue, or ./setup undo to go back."
+fi
+
+git -C "$repo" remote get-url origin >"$config/source" 2>/dev/null || echo "$repo" >"$config/source"
+
+# Your name and email stay in your own ~/.gitconfig, never in this repo.
+if [ "$yes" = 0 ]; then
+  for key in user.name user.email; do
+    if [ -z "$(git config --global "$key" || true)" ]; then
+      read -r -p "Git $key for your commits (Enter to skip): " value
+      if [ -n "$value" ]; then git config --global "$key" "$value"; fi
+    fi
+  done
+fi
+
+if [ "$desktop" = 1 ]; then
+  run_mise exec -- zellij setup --install-desktop-entry ||
+    say "Couldn't add Zellij to your apps. Start it with: zellij terminal"
+  code="$(command -v code || true)"
+  if [ -z "$code" ] && [ "$os" = macos ]; then
+    code="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+  elif [ -z "$code" ]; then
+    code=/snap/bin/code
+  fi
+  if [ -x "$code" ]; then
+    while read -r extension; do
+      "$code" --install-extension "$extension" </dev/null >/dev/null 2>&1 ||
+        say "Couldn't install the editor extension $extension"
+    done <"$repo/editor/extensions.txt"
+  fi
+fi
+
+say ""
+say "Done. Open Zellij from your apps, or open a new terminal."
+say "Sign in to GitHub once with: gh auth login"

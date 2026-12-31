@@ -1,0 +1,10 @@
+# Tools and commands for working on this repo.
+[tools]
+prek = "0.6.2"
+betterleaks = "2.0.3"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+
+[tasks.check]
+description = "Run every check on every file"
+run = "prek run --all-files"

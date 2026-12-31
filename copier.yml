@@ -1,0 +1,21 @@
+# Questions and settings for "new-project". Copier reads this file.
+_min_copier_version: "9.0.0"
+_subdirectory: templates/starter
+_message_after_copy: |
+  {{ project_name }} is ready. Next: mise trust && mise install && mise run check
+
+project_name:
+  type: str
+  help: What is the project called?
+  default: "{{ _copier_conf.dst_path.name }}"
+
+description:
+  type: str
+  help: What does it do, in one sentence?
+  default: "To be written."
+
+language:
+  type: str
+  help: Which language is it mostly written in?
+  choices: [none, python, rust, cpp, node]
+  default: none

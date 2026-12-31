@@ -1,0 +1,86 @@
+# What a machine gets. Used only while ./setup or setup.ps1 runs.
+# Preview any change with: ./setup preview   (Windows: .\setup.cmd preview)
+min_version = "2026.12.0"
+
+# --- System packages and apps -------------------------------------------------
+# Entries for other systems are skipped. Command-line tools are in conf.d/tools.toml.
+
+[bootstrap.macos]
+command_line_tools = true
+
+[bootstrap.brew]
+adopt = true # keep an app that is already installed instead of replacing it
+
+[bootstrap.packages]
+"apt:git" = "latest"
+"apt:curl" = "latest"
+"apt:unzip" = "latest"
+"apt:zsh" = "latest"
+"apt:build-essential" = "latest"
+"apt:pkg-config" = "latest"
+"apt:libssl-dev" = "latest"
+"winget:Git.Git" = "latest"
+"winget:Microsoft.PowerShell" = "latest"
+
+# --- Zsh plugins, fixed to one reviewed commit --------------------------------
+
+[bootstrap.repos]
+"~/.local/share/dev-setup/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git", ref = "e52ee8ca55bcc56a17c828767a3f98f22a68d4eb" }  # v0.7.1
+"~/.local/share/dev-setup/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git", ref = "db085e4661f6aafd24e5acb5b2e17e4dd5dddf3e" }  # 0.8.0
+
+# --- Login shell (skipped on Windows, which uses PowerShell 7) ----------------
+
+[bootstrap.user]
+login_shell = "zsh"
+
+# --- Settings files -----------------------------------------------------------
+# "copy" files belong to dev-setup and are replaced on every run.
+# "block" entries own only the lines between two markers in a file of yours.
+
+[dotfiles]
+"~/.config/mise/conf.d/dev-setup-tools.toml" = { source = "conf.d/tools.toml", mode = "copy" }
+"~/.config/mise/conf.d/dev-setup-languages.toml" = { source = "conf.d/languages.toml", mode = "copy" }
+"~/.config/dev-setup/starship.toml" = { source = "../terminal/starship.toml", mode = "copy" }
+"~/.config/dev-setup/gitconfig" = { source = "../terminal/gitconfig", mode = "copy" }
+
+# "track" lets undo put these back exactly as they were.
+"~/.config/dev-setup" = { mode = "track" }
+"~/.config/mise/conf.d" = { mode = "track" }
+"~/.config/git/ignore" = { mode = "track" }
+"~/.gitconfig" = { mode = "track" }
+
+"~/.gitconfig/dev-setup" = { line = "[include] path = ~/.config/dev-setup/gitconfig", position = "prepend" }
+"~/.config/git/ignore/dev-setup" = { block = """
+.DS_Store
+Thumbs.db
+*.swp
+.env
+.env.*
+!.env.example
+mise.local.toml
+""" }
+
+[dotfiles."~/.config/dev-setup/path.zsh"]
+source = "../terminal/path.zsh"
+mode = "copy"
+variants = [{ os = "macos" }, { os = "linux" }]
+
+[dotfiles."~/.config/dev-setup/shell.zsh"]
+source = "../terminal/shell.zsh"
+mode = "copy"
+variants = [{ os = "macos" }, { os = "linux" }]
+
+[dotfiles."~/.config/dev-setup/shell.ps1"]
+source = "../terminal/shell.ps1"
+mode = "copy"
+variants = [{ os = "windows" }]
+
+# Zellij reads its settings from a different folder on Windows.
+[dotfiles."~/.config/zellij/config.kdl"]
+source = "../terminal/zellij.kdl"
+mode = "template"
+variants = [
+  { os = "macos" },
+  { os = "linux" },
+  { os = "windows", target = "~/AppData/Roaming/Zellij/config/config.kdl" },
+]

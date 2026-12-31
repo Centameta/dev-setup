@@ -1,0 +1,20 @@
+// Zellij: the terminal window, tabs, panes and sessions, the same on every system.
+// "zellij terminal" opens the window. "zellij" runs inside any other terminal.
+// Press Ctrl+g first, then follow the hints at the bottom. Until then every key
+// goes to your shell or editor.
+keybinds preset="unlock-first"
+
+{% if os() == "windows" -%}
+default_shell "pwsh"
+{% else -%}
+default_shell "zsh"
+{% endif -%}
+scroll_buffer_size 50000
+show_startup_tips false
+show_release_notes false
+
+terminal {
+    font "JetBrainsMono Nerd Font"
+    font_size 13
+    padding 6
+}

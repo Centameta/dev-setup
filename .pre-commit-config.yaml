@@ -1,0 +1,33 @@
+# Checks that run before each commit and in CI.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-executables-have-shebangs
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      - id: secrets
+        name: no secrets
+        entry: betterleaks fs --redact .
+        language: system
+        pass_filenames: false
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+        exclude: \.zsh$
+      - id: shfmt
+        name: shfmt
+        entry: shfmt -i 2 -ci -d
+        language: system
+        types: [shell]
+        exclude: \.zsh$

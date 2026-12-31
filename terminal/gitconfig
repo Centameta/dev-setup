@@ -1,0 +1,22 @@
+# Shared Git defaults. Anything set in your own ~/.gitconfig wins over this file.
+[init]
+	defaultBranch = main
+[pull]
+	ff = only
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rebase]
+	autoStash = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+[rerere]
+	enabled = true
+[commit]
+	verbose = true
+[core]
+	autocrlf = input

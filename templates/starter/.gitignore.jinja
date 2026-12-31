@@ -1,0 +1,20 @@
+.env
+.env.*
+!.env.example
+mise.local.toml
+*.log
+{%- if language == 'python' %}
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+{%- elif language == 'rust' %}
+target/
+{%- elif language == 'cpp' %}
+build/
+compile_commands.json
+{%- elif language == 'node' %}
+node_modules/
+dist/
+{%- endif %}

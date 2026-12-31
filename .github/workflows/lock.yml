@@ -1,0 +1,29 @@
+# Writes machines/mise.lock: the download address and checksum of every tool for
+# every system. Run it by hand on a branch after changing a version.
+name: lock
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          install: false
+      - name: Lock the tools
+        run: cd / && mise lock --global --platform linux-x64,linux-arm64,macos-arm64,macos-x64,windows-x64,windows-arm64
+        env:
+          MISE_CONFIG_DIR: ${{ github.workspace }}/machines
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit the result
+        run: |
+          git add machines
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -m "chore: update machines/mise.lock"
+          git push

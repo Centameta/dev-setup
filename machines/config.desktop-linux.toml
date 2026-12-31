@@ -1,0 +1,8 @@
+# Apps, font and editor settings for Ubuntu with a screen. Left out on servers.
+[bootstrap.packages]
+"brew-cask:font-jetbrains-mono-nerd-font" = "latest" # mise puts it in ~/.local/share/fonts
+"snap:code" = { classic = true }
+
+[dotfiles]
+"~/.config/Code/User/settings.json" = { mode = "track" }
+"~/.config/Code/User/settings.json/dev-setup" = { source = "../editor/settings.json", merge = "missing", format = "jsonc" }

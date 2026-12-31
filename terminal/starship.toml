@@ -1,0 +1,76 @@
+# The prompt, the same in zsh and PowerShell. Every symbol is plain text, so it
+# looks right in any terminal and over SSH. All options: https://starship.rs/config
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$c\
+$cpp\
+$nodejs\
+$python\
+$rust\
+$cmd_duration\
+$line_break\
+$jobs\
+$character"""
+
+# User and machine name appear only over SSH, so a remote shell is easy to spot.
+[username]
+format = "[$user]($style)@"
+style_user = "bold yellow"
+
+[hostname]
+ssh_only = true
+format = "[$hostname]($style) "
+style = "bold yellow"
+
+[directory]
+truncation_length = 4
+style = "bold cyan"
+
+[git_branch]
+symbol = ""
+format = "[$branch]($style) "
+style = "bold purple"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+ahead = "^${count}"
+behind = "v${count}"
+diverged = "^${ahead_count}v${behind_count}"
+modified = "*${count}"
+staged = "+${count}"
+untracked = "?${count}"
+deleted = "-${count}"
+renamed = "r${count}"
+stashed = ""
+conflicted = "!${count}"
+
+[c]
+format = "[c $version]($style) "
+style = "blue"
+
+[cpp]
+disabled = true
+
+[nodejs]
+format = "[node $version]($style) "
+
+[python]
+format = "[python $version( $virtualenv)]($style) "
+
+[rust]
+format = "[rust $version]($style) "
+
+[cmd_duration]
+min_time = 3000
+format = "[$duration]($style) "
+
+[character]
+success_symbol = "[>](bold green)"
+error_symbol = "[>](bold red)"

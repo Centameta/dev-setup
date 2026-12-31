@@ -1,0 +1,9 @@
+# Apps, font and editor settings for Windows.
+[bootstrap.packages]
+"winget:DEVCOM.JetBrainsMonoNerdFont" = "latest"
+"winget:Microsoft.VisualStudioCode" = "latest"
+
+[dotfiles]
+"~/AppData/Roaming/Code/User/settings.json" = { mode = "track" }
+"~/AppData/Roaming/Code/User/settings.json/dev-setup" = { source = "../editor/settings.json", merge = "missing", format = "jsonc" }
+"~/AppData/Roaming/Zellij/config/config.kdl" = { mode = "track" }
