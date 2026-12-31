@@ -148,7 +148,17 @@ check "Zellij is in your apps" test -d "$HOME/Applications/Zellij.app"
 open -a Zellij || open "$HOME/Applications/Zellij.app"
 sleep 12
 check "the Zellij app opens" pgrep -fl zellij
-screencapture -x "$out/zellij.png" || true
+cat >"$out/windows.swift" <<'TEXT'
+import CoreGraphics
+let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
+for w in all where (w["kCGWindowLayer"] as! Int) == 0 {
+  let size = w["kCGWindowBounds"] as! [String: Any]
+  print(w["kCGWindowOwnerName"]!, size["Width"]!, size["Height"]!)
+}
+TEXT
+swift "$out/windows.swift" >"$out/windows" 2>&1 || true
+cat "$out/windows"
+check "a Zellij window is on the screen" grep -qi zellij "$out/windows"
 
 echo "== second run"
 after="$(files_now)"
