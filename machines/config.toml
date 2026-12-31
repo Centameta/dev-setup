@@ -39,6 +39,9 @@ login_shell = "zsh"
 [dotfiles]
 "~/.config/mise/conf.d/dev-setup-tools.toml" = { source = "conf.d/tools.toml", mode = "copy" }
 "~/.config/mise/conf.d/dev-setup-languages.toml" = { source = "conf.d/languages.toml", mode = "copy" }
+# The same exact versions for the tools you use later, not only while ./setup runs.
+"~/.config/mise/mise.lock" = { source = "mise.lock", mode = "copy" }
+"~/.config/mise/locks" = { source = "locks", mode = "copy" }
 "~/.config/dev-setup/starship.toml" = { source = "../terminal/starship.toml", mode = "copy" }
 "~/.config/dev-setup/common.sh" = { source = "../terminal/common.sh", mode = "copy" }
 "~/.config/dev-setup/gitconfig" = { source = "../terminal/gitconfig", mode = "copy" }

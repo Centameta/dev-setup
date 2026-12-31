@@ -154,14 +154,22 @@ own_shell_files() {
   done
 }
 
+# Files this setup adds lines to that are links to a file somewhere else.
+linked_files() {
+  local file
+  for file in $shell_files .gitconfig .config/git/ignore .ssh/config; do
+    if [ -L "$HOME/$file" ]; then echo "$file"; fi
+  done
+}
+
 undo() {
   [ -f "$state/checkpoint" ] || die "there is nothing to undo on this machine"
   get_mise
   say "These settings files go back to how they were before the first setup:"
-  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --dry-run
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --dry-run
   confirm "Undo the setup?"
   run_mise exec -- zellij setup --uninstall-desktop-entry >/dev/null 2>&1 || true
-  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --yes
+  run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --yes
   local before
   before="$(cat "$state/login-shell")"
   if [ "$before" != "$(login_shell)" ]; then
@@ -213,8 +221,15 @@ if [ -n "$own" ] && [ "$keep" = 0 ]; then
   for file in $own; do say "  ~/$file"; done
   say "(Use --keep to keep their lines and add this setup after them.)"
 fi
+linked="$(linked_files)"
 say "The plan:"
-run_mise bootstrap --dry-run 2>&1 | grep -v '^install font'
+if [ -n "$linked" ]; then
+  # mise doesn't write through links, so it can't preview these files either.
+  for file in $linked; do say "turn the link ~/$file into a normal file, then add the setup's lines"; done
+  run_mise bootstrap --dry-run --skip dotfiles 2>&1 | grep -v '^install font'
+else
+  run_mise bootstrap --dry-run 2>&1 | grep -v '^install font'
+fi
 if [ "$os" = windows ]; then say "add ~/.local/bin and the mise tools to your Path"; fi
 if [ "$command" = preview ]; then
   say "This was a preview. Nothing was changed."
@@ -231,6 +246,15 @@ if [ ! -f "$state/checkpoint" ]; then
   login_shell >"$state/login-shell"
   echo "$number" >"$state/checkpoint"
 fi
+for file in $linked; do
+  # The file it pointed to stays as it is.
+  content="$(
+    cat "$HOME/$file" 2>/dev/null
+    echo x
+  )"
+  rm -- "$HOME/$file"
+  printf '%s' "${content%x}" >"$HOME/$file"
+done
 if [ -n "$own" ] && [ "$keep" = 0 ]; then
   mkdir -p "$previous"
   chmod 700 "$previous"
@@ -250,7 +274,10 @@ if ! run_mise bootstrap --yes; then
 fi
 if [ "$os" = windows ]; then windows_path add; fi
 
-git -C "$repo" remote get-url origin >"$config/source" 2>/dev/null || echo "$repo" >"$config/source"
+# Where new-project copies from. Leave out a sign-in that the address may hold,
+# because new projects write this address down.
+origin="$(git -C "$repo" remote get-url origin 2>/dev/null || echo "$repo")"
+printf '%s\n' "$origin" | sed -E 's|^(https?://)[^/@]*@|\1|' >"$config/source"
 
 # Your name and email stay in your own ~/.gitconfig, never in this repo.
 if [ "$yes" = 0 ]; then

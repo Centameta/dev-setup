@@ -38,6 +38,7 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 ## Every day
 
 - **Terminal:** open Zellij from your apps. Press `Ctrl+g`, then follow the hints at the bottom for tabs, panes and sessions.
+- **VS Code's terminal** looks and works the same. Zellij doesn't start in it by itself, because VS Code has its own tabs and panes. Type `zellij` there to open a session.
 - **Search history:** `Ctrl+R`. **Find a file:** `Ctrl+T`. **Accept a grey suggestion** (macOS and Ubuntu): Right arrow.
 - **Short commands:** `gs` status, `ga` add, `gc` commit, `gd` diff, `gl` log, `gp` push, `gu` pull, `mkcd` make a folder and enter it.
 - **New project:** `new-project my-app` copies the starter, asks for a name and language, and turns on the checks. `copier update` in a project brings in later improvements.

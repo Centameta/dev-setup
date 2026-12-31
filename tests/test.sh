@@ -37,7 +37,7 @@ same() {
 settings() {
   local file
   for file in .zshenv .zprofile .zshrc .bash_profile .bashrc .gitconfig .ssh/config \
-    .config/git/ignore .config/zellij/config.kdl AppData/Roaming/Zellij/config/config.kdl \
+    .config/git/ignore .config/mise/mise.lock .config/zellij/config.kdl .config/Code/User/settings.json AppData/Roaming/Zellij/config/config.kdl \
     AppData/Roaming/Code/User/settings.json \
     "Library/Application Support/Code/User/settings.json"; do
     if [ -e "$HOME/$file" ]; then echo "$file $(cksum <"$HOME/$file")"; else echo "$file missing"; fi
@@ -57,18 +57,37 @@ in_shell() {
 }
 login_shell() {
   case "$os" in
-    windows) windows_path User ;;
+    # Apps such as VS Code add their own folders and stay installed, so look for ours only.
+    windows) windows_path User | grep -oE '\.local\\bin|mise\\shims' || true ;;
     macos) dscl . -read "/Users/$(id -un)" UserShell ;;
     *) getent passwd "$(id -un)" ;;
   esac
 }
 
+machine="$(uname -n)"
+machine="${machine%%.*}"
+
 # Settings that somebody already has, to check they come back.
 echo 'export OLD_SETTING=1' >>"$HOME/$rc"
 git config --global user.name "Test Person"
 git config --global pull.ff true
+case "$os" in
+  macos) code_settings="$HOME/Library/Application Support/Code/User/settings.json" ;;
+  linux) code_settings="$HOME/.config/Code/User/settings.json" ;;
+  windows) code_settings="$HOME/AppData/Roaming/Code/User/settings.json" ;;
+esac
+mkdir -p "$(dirname "$code_settings")"
+printf '{\n  // a comment\n  "files.eol": "auto",\n  "editor.fontSize": 17\n}\n' >"$code_settings"
 before="$(settings)"
 shell_before="$(login_shell)"
+
+git remote set-url origin https://someone@github.com/Centameta/dev-setup.git
+if [ "$os" != windows ]; then
+  # Files kept elsewhere and linked, as many people do.
+  mv "$HOME/$rc" /tmp/linked-rc
+  ln -s /tmp/linked-rc "$HOME/$rc"
+  before="$(settings)"
+fi
 
 ./setup preview
 check "preview changes nothing" same "$(settings)" "$before"
@@ -76,16 +95,27 @@ check "preview changes nothing" same "$(settings)" "$before"
 ./setup --yes "$@"
 check "tools work in a new terminal" in_shell 'set -e; for t in mise starship zellij fzf rg fd jq gh uv copier prek betterleaks node python cargo; do command -v $t; $t --version >/dev/null; done'
 check "tools come from this setup" in_shell '[[ "$(command -v node)" == *mise* && "$(node --version)" == v26* ]]'
+check "no tool is missing" in_shell 'cd && out="$(mise ls --missing 2>&1)" && echo "$out" && [ -z "$out" ]'
 check "aliases work" in_shell '[[ "$(alias gl)" == *--graph* ]]'
 [ "$os" = windows ] || check "plugins are loaded" in_shell '(( $+functions[_zsh_autosuggest_start] )) && (( $+functions[_zsh_highlight] ))'
 check "prompt shows the folder" in_shell 'cd ~/.config && starship prompt | grep -q config'
-check "prompt hides the machine name here" in_shell '! starship prompt | grep -q "$(uname -n)"'
-check "prompt shows the machine name over SSH" in_shell 'SSH_CONNECTION="a b c d" starship prompt | grep -q "$(uname -n)"'
+check "prompt hides the machine name here" in_shell "machine=$machine; "'! starship prompt | grep -q "$machine"'
+check "prompt shows the machine name over SSH" in_shell "machine=$machine; "'SSH_CONNECTION="a b c d" starship prompt | grep -q "$machine"'
 check "Zellij accepts its settings" in_shell 'out="$(zellij setup --check)"; echo "$out"; ! grep -qi "error" <<<"$out" && grep -q "Well defined" <<<"$out"'
 check "old shell lines are set aside" in_shell "[ -z \"\${OLD_SETTING:-}\" ] && grep -q OLD_SETTING ~/.local/share/dev-setup/previous/$rc"
+if [ "$os" != linux ] || [ -n "${DISPLAY:-}" ]; then
+  check "your own VS Code settings stay" grep -q 'a comment' "$code_settings"
+  check "your own VS Code choices win" grep -q '"files.eol": "auto"' "$code_settings"
+  check "VS Code's terminal gets the shared font" grep -q 'terminal.integrated.fontFamily.*JetBrainsMono' "$code_settings"
+  check "VS Code's terminal and Zellij use the same colors" same \
+    "$(grep -oE '"terminal[^"]*": "#[0-9a-f]{6}"' "$code_settings" | grep -oE '#[0-9a-f]{6}' | sort -u)" \
+    "$(grep -oE '#[0-9a-f]{6}' "$repo/terminal/zellij.kdl" | sort -u)"
+fi
 check "your own Git settings win" same "$(git config --global --includes pull.ff)" true
 check "shared Git settings apply" same "$(git config --global --includes fetch.prune)" true
 check "Git accepts the SSH settings" ssh -G example.com
+
+check "new projects don't learn a sign-in" bash -c '! grep -q @ "$HOME/.config/dev-setup/source"'
 
 after="$(settings)"
 echo 'export ADDED_LATER=1' >>"$HOME/$rc"
@@ -116,6 +146,9 @@ check "a secret can't be committed" in_shell "
   git add leak.txt; ! git commit -qm leak"
 
 ./setup undo --yes
+if [ "$os" != windows ]; then
+  check "undo puts a linked file back as a link" test -L "$HOME/$rc"
+fi
 check "undo puts every settings file back" same "$(settings)" "$before"
 check "undo puts the login shell and Path back" same "$(login_shell)" "$shell_before"
 check "undo removes the Zellij app" test ! -e "$HOME/Applications/Zellij.app"

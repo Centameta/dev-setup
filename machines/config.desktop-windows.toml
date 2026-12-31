@@ -5,4 +5,6 @@
 
 [dotfiles]
 "~/AppData/Roaming/Code/User/settings.json" = { mode = "track" }
+# The terminal inside VS Code matches Zellij. Other settings are only filled in where you have none.
+"~/AppData/Roaming/Code/User/settings.json/dev-setup-terminal" = { source = "../editor/terminal.json", merge = true, format = "jsonc" }
 "~/AppData/Roaming/Code/User/settings.json/dev-setup" = { source = "../editor/settings.json", merge = "missing", format = "jsonc" }
