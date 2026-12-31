@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Read by zsh (macOS, Ubuntu) and bash (Windows). Keep it to what both understand.
 # Replaced on every run of ./setup, so don't edit this copy. Your own lines go in
 # ~/.config/dev-setup/local.sh, which is read last.

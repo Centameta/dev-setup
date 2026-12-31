@@ -106,7 +106,9 @@ get_mise() {
     echo "$sum  $folder/download" | shasum -a 256 -c - >/dev/null || die "the mise download doesn't match its checksum"
   fi
   if [ "$os" = windows ]; then
-    unzip -qoj "$folder/download" 'mise/bin/*' -d "$folder"
+    # Git Bash has no unzip. The tar that comes with Windows reads zip files.
+    "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -m "$folder/download")" \
+      -C "$(cygpath -m "$folder")" --strip-components 2 mise/bin
   else
     chmod +x "$folder/download"
     mv "$folder/download" "$mise"
@@ -198,7 +200,8 @@ fi
 if [ "$os" = windows ]; then
   # The first use of winget asks you to accept the Microsoft Store's terms. That
   # answer is yours, so let winget ask here, before mise uses it.
-  winget.exe list --id Git.Git --exact || true
+  winget.exe list --id Git.Git --exact --disable-interactivity 2>/dev/null | tail -n 1 | grep -q Git.Git ||
+    winget.exe list --id Git.Git --exact || true
 fi
 get_mise
 
