@@ -9,6 +9,7 @@
   "files.trimTrailingWhitespace": true,
   "git.autofetch": true,
   "telemetry.telemetryLevel": "off",
+  "terminal.integrated.commandsToSkipShell": ["-workbench.action.terminal.goToRecentDirectory"],
   "window.autoDetectColorScheme": true,
   "[markdown]": { "files.trimTrailingWhitespace": false },
   "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" }
