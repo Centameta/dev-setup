@@ -45,7 +45,7 @@ check "preview changes nothing" same "$(settings)" "$before"
 ./setup --yes "$@"
 check "tools work in a new zsh" in_zsh 'set -e; for t in mise starship zellij fzf rg fd jq gh uv copier prek betterleaks node python3 cargo; do command -v $t; $t --version >/dev/null; done'
 check "tools come from this setup" in_zsh '[[ "$(command -v node)" == *mise* && "$(node --version)" == v26* ]]'
-check "aliases work" in_zsh 'alias gs && alias gl'
+check "aliases work" in_zsh '[[ "$(alias gl)" == *--graph* ]]'
 check "plugins are loaded" in_zsh '(( $+functions[_zsh_autosuggest_start] )) && (( $+functions[_zsh_highlight] ))'
 check "prompt shows the folder" in_zsh 'cd /usr && starship prompt | grep -q usr'
 check "prompt hides the machine name here" in_zsh '! starship prompt | grep -q "$(hostname -s)"'

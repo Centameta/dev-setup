@@ -35,18 +35,16 @@ if (-not [Console]::IsOutputRedirected -and (Get-Module -ListAvailable PSReadLin
     }
 }
 
-# Aliases. Keep this list the same as the one in shell.zsh.
-# PowerShell has built-in aliases named gc, gl and gp, which must go first.
-foreach ($name in 'gc', 'gl', 'gp') { Remove-Item "Alias:$name" -Force -ErrorAction SilentlyContinue }
+# Short commands: the shared ones from aliases.txt, then the ones that differ by system.
+# Built-in aliases of the same name, such as gc, would win, so they go first.
+foreach ($line in Get-Content "$HOME/.config/dev-setup/aliases.txt") {
+    $name, $command = $line -split ' ', 2
+    if (-not $command -or $name -eq '#') { continue }
+    Remove-Item "Alias:$name" -Force -ErrorAction SilentlyContinue
+    Set-Item "Function:global:$name" ([scriptblock]::Create("$command @args"))
+}
 function ll { Get-ChildItem @args }
 function la { Get-ChildItem -Force @args }
-function gs { git status --short --branch @args }
-function ga { git add @args }
-function gc { git commit @args }
-function gd { git diff @args }
-function gl { git log --oneline --graph -20 @args }
-function gp { git push @args }
-function gu { git pull @args }
 function mkcd($dir) { New-Item -ItemType Directory -Force $dir | Out-Null; Set-Location $dir }
 
 # new-project <folder>: start a project from the shared starter.

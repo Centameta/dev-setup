@@ -47,6 +47,7 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 - **Terminal:** open Zellij from your apps. Press `Ctrl+g`, then follow the hints at the bottom for tabs, panes and sessions.
 - **Search history:** `Ctrl+R`. **Find a file:** `Ctrl+T`. **Accept a grey suggestion:** Right arrow.
 - **Short commands:** `gs` status, `ga` add, `gc` commit, `gd` diff, `gl` log, `gp` push, `gu` pull, `mkcd` make a folder and enter it.
+- **Your own short commands:** the shared list is `terminal/aliases.txt`.
 - **New project:** `new-project my-app` copies the starter, asks for a name and language, and turns on the checks. `copier update` in a project brings in later improvements.
 
 ## Make it yours
