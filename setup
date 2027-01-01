@@ -497,8 +497,10 @@ if [ "$desktop" = 1 ]; then
   code="$(find_code)"
   if [ -n "$code" ]; then
     while read -r extension; do
+      # The download fails now and then, so try twice.
       "$code" --install-extension "$extension" </dev/null >/dev/null 2>&1 ||
-        say "Couldn't install the editor extension $extension"
+        { sleep 5 && "$code" --install-extension "$extension" </dev/null >/dev/null 2>&1; } ||
+        say "Couldn't install the editor extension $extension. Run ./setup again later."
     done <"$repo/editor/extensions.txt"
   fi
 fi

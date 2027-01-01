@@ -158,7 +158,11 @@ check "your VS Code settings stay" bash -c 'f="$HOME/Library/Application Support
 
 echo "== look"
 if [ "${REAL_REX:-}" = true ]; then
-  open -a Rex
+  rex_app="/Applications/Rex.app"
+  check "Rex's signature is good" codesign --verify --deep --strict "$rex_app"
+  check "macOS accepts Rex" spctl --assess --type execute "$rex_app"
+  # By its path, because macOS needs a while to learn the name of a new app.
+  open "$rex_app"
   sleep 12
   check "the Rex app opens" pgrep -fl Rex.app
   cat >"$out/windows.swift" <<'TEXT'
