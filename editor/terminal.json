@@ -2,7 +2,7 @@
   "terminal.integrated.defaultProfile.linux": "zsh",
   "terminal.integrated.defaultProfile.osx": "zsh",
   "terminal.integrated.defaultProfile.windows": "Git Bash",
-  "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font'",
+  "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrainsMono NF'",
   "terminal.integrated.fontSize": 13,
   "terminal.integrated.minimumContrastRatio": 1,
   "terminal.integrated.scrollback": 50000,

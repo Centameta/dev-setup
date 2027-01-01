@@ -157,6 +157,10 @@ if [ "$os" = windows ]; then
     "$(sed -n '/mise:dev-setup/,$p' "$HOME/.minttyrc" | grep -oE '#[0-9a-f]{6}' | sort -u)" \
     "$(grep -oE '#[0-9a-f]{6}' "$repo/editor/terminal.json" | grep -v eff8ff | sort -u)"
   check "its other settings stay" grep -q 'ScrollbackLines=4321' "$HOME/.minttyrc"
+  check "Windows knows the font by that name" bash -c 'powershell.exe -NoProfile -Command "
+    Add-Type -AssemblyName System.Drawing
+    (New-Object System.Drawing.Text.InstalledFontCollection).Families.Name" | tr -d "\r" | grep -qx "$1"' _ \
+    "$(sed -n 's/^Font=//p' "$HOME/.minttyrc" | tr -d '\r' | tail -n 1)"
 fi
 if command -v dconf >/dev/null; then
   check "Ubuntu's terminal gets Rex's font and colors" bash -c \

@@ -59,7 +59,7 @@ Rex keeps its looks in the app, not in a file, so set these once in each Rex win
 
 | Setting | Value |
 | --- | --- |
-| Terminal font, size | `JetBrainsMono Nerd Font`, 13 |
+| Terminal font, size | `JetBrainsMono Nerd Font`, 13. Windows lists the font as `JetBrainsMono NF`. |
 | Themes > Dark Mode | `Merino Dark`, one of Rex's own themes |
 | Shells > Startup Command (Windows) | `"C:\Program Files\Git\bin\bash.exe" -l -i`, or the path that the setup prints at the end |
 

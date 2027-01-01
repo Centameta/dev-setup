@@ -5,10 +5,11 @@
 "~/AppData/Roaming/Code/User/settings.json/dev-setup-terminal" = { source = "../editor/terminal.json", merge = true, format = "jsonc" }
 "~/AppData/Roaming/Code/User/settings.json/dev-setup" = { source = "../editor/settings.json", merge = "missing", format = "jsonc" }
 # Git Bash's own window, with the same colors as in editor/terminal.json. It counts in
-# points: 10 of them are as large as 13 on a Mac and in VS Code.
+# points: 10 of them are as large as 13 on a Mac and in VS Code. Windows calls
+# JetBrainsMono Nerd Font by its short name.
 "~/.minttyrc" = { mode = "track" }
 "~/.minttyrc/dev-setup" = { block = """
-Font=JetBrainsMono Nerd Font
+Font=JetBrainsMono NF
 FontHeight=10
 ThemeFile=
 BackgroundColour=#0d1117
