@@ -29,7 +29,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: tests/test.sh
+      # Ubuntu's own terminal, and a desktop session that keeps its settings.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-terminal dconf-cli dconf-gsettings-backend dbus-x11
+      - run: ${{ runner.os == 'Linux' && 'dbus-run-session -- ' || '' }}tests/test.sh
         env:
           DISPLAY: ":0" # counts as a machine with a screen
           MISE_GITHUB_TOKEN: ${{ github.token }}

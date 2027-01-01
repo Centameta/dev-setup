@@ -315,6 +315,106 @@ undo_terminal_key() {
   rm -f "$state/terminal-exec" "$state/terminal-exec-arg"
 }
 
+# Ubuntu's own terminal gets the font, size and colors of editor/terminal.json. It
+# is Terminal up to 24.04 and Ptyxis after that, and both keep them in GNOME's
+# settings. Each old value goes to this file for undo: place, name, old, ours.
+look="$state/terminal-look"
+ptyxis_colors="$HOME/.local/share/org.gnome.Ptyxis/palettes/merino-dark.palette"
+terminals() {
+  [ "$os" = linux ] && command -v gsettings >/dev/null || return 0
+  gsettings list-schemas | grep -xE 'org\.gnome\.(Terminal\.ProfilesList|Ptyxis)' || true
+}
+color() { sed -n 's/.*"terminal'"$1"'": "\(#[0-9a-f]*\)".*/\1/p' "$repo/editor/terminal.json"; }
+ansi_colors() {
+  local bright name
+  for bright in "" Bright; do
+    for name in Black Red Green Yellow Blue Magenta Cyan White; do color ".ansi$bright$name"; done
+  done
+}
+# set_look <place> <name> <value>: the value as gsettings prints it.
+set_look() {
+  local now old
+  now="$(gsettings get "$1" "$2")"
+  old="$(awk -F '\t' -v place="$1" -v name="$2" '$1 == place && $2 == name { print $3 }' "$look")"
+  [ "$now" != "$3" ] || return 0
+  gsettings set "$1" "$2" "$3" 2>/dev/null || true
+  # Without a desktop session gsettings can fail and still report success.
+  [ "$(gsettings get "$1" "$2")" = "$3" ] || return 1
+  awk -F '\t' -v place="$1" -v name="$2" '!($1 == place && $2 == name)' "$look" >"$look.new"
+  printf '%s\t%s\t%s\t%s\n' "$1" "$2" "${old:-$now}" "$3" >>"$look.new"
+  mv "$look.new" "$look"
+}
+look_gnome_terminal() {
+  local id place
+  id="$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")"
+  [ -n "$id" ] || return 0
+  place="org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$id/"
+  set_look "$place" use-system-font false &&
+    set_look "$place" font "'$1'" &&
+    set_look "$place" use-theme-colors false &&
+    set_look "$place" background-color "'$(color .background)'" &&
+    set_look "$place" foreground-color "'$(color .foreground)'" &&
+    set_look "$place" cursor-colors-set true &&
+    set_look "$place" cursor-background-color "'$(color Cursor.foreground)'" &&
+    set_look "$place" cursor-foreground-color "'$(color Cursor.background)'" &&
+    set_look "$place" highlight-colors-set true &&
+    set_look "$place" highlight-background-color "'$(color .selectionBackground)'" &&
+    set_look "$place" highlight-foreground-color "'$(color .selectionForeground)'" &&
+    set_look "$place" palette "[$(ansi_colors | sed "s/.*/'&'/" | paste -sd , - | sed 's/,/, /g')]"
+}
+look_ptyxis() {
+  local id
+  mkdir -p "${ptyxis_colors%/*}"
+  {
+    printf '[Palette]\nName=Merino Dark\nBackground=%s\nForeground=%s\nCursor=%s\n' \
+      "$(color .background)" "$(color .foreground)" "$(color Cursor.foreground)"
+    ansi_colors | awk '{ printf "Color%d=%s\n", NR - 1, $0 }'
+  } >"$ptyxis_colors"
+  # It makes its first profile when it first opens. Make that one now if it never did.
+  if [ "$(gsettings get org.gnome.Ptyxis profile-uuids)" = "@as []" ]; then
+    id="$(tr -d - </proc/sys/kernel/random/uuid)"
+    set_look org.gnome.Ptyxis profile-uuids "['$id']" &&
+      set_look org.gnome.Ptyxis default-profile-uuid "'$id'" || return 1
+  fi
+  id="$(gsettings get org.gnome.Ptyxis default-profile-uuid | tr -d "'")"
+  [ -n "$id" ] || return 0
+  set_look org.gnome.Ptyxis use-system-font false &&
+    set_look org.gnome.Ptyxis font-name "'$1'" &&
+    set_look "org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$id/" palette "'merino-dark'"
+}
+set_terminal_look() {
+  local name done=1
+  # These count in points. 10 of them are as large as 13 on a Mac and in VS Code.
+  local font="JetBrainsMono Nerd Font 10"
+  touch "$look"
+  for name in $(terminals); do
+    case "$name" in
+      *Ptyxis) look_ptyxis "$font" || done=0 ;;
+      *) look_gnome_terminal "$font" || done=0 ;;
+    esac
+  done
+  [ "$done" = 1 ] || say "Couldn't change the look of Ubuntu's terminal. Run ./setup again on the machine's own screen."
+}
+undo_terminal_look() {
+  local place name old ours failed=0
+  [ -f "$look" ] || return 0
+  while IFS=$'\t' read -r place name old ours; do
+    # Leave it alone if you changed it since.
+    [ "$(gsettings get "$place" "$name" 2>/dev/null)" = "$ours" ] || continue
+    if [ "$old" = "$(GSETTINGS_BACKEND=memory gsettings get "$place" "$name")" ]; then
+      gsettings reset "$place" "$name" || true
+    else
+      gsettings set "$place" "$name" "$old" || true
+    fi
+    [ "$(gsettings get "$place" "$name")" = "$old" ] || failed=1
+  done <"$look"
+  if [ "$failed" = 1 ]; then
+    say "Couldn't put back the look of Ubuntu's terminal. Run ./setup undo on the machine's own screen."
+    return 0
+  fi
+  rm -f "$look" "$ptyxis_colors"
+}
+
 # local.sh stays on undo, so leave it out of the list of files that go.
 without_local() { grep -v 'dev-setup/local\.sh ' || true; }
 
@@ -325,6 +425,7 @@ undo() {
   run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --dry-run | without_local
   confirm "Undo the setup?"
   leave_zellij
+  undo_terminal_look
   # local.sh is yours and may be newer than the first setup, so it stays.
   local mine=""
   if [ -f "$config/local.sh" ]; then
@@ -413,6 +514,7 @@ linked="$(linked_files)"
 say "The plan:"
 if [ "$desktop" = 1 ]; then
   if [ -n "$code" ]; then say "keep the VS Code you have, only its settings and extensions change"; fi
+  if [ -n "$(terminals)" ]; then say "give Ubuntu's own terminal the same font, size and colors as VS Code's"; fi
 fi
 case "$rex" in
   there) say "keep the Rex you have" ;;
@@ -494,6 +596,7 @@ if [ "$yes" = 0 ]; then
 fi
 
 if [ "$desktop" = 1 ]; then
+  if [ -n "$(terminals)" ]; then set_terminal_look; fi
   code="$(find_code)"
   if [ -n "$code" ]; then
     while read -r extension; do

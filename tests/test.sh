@@ -36,12 +36,14 @@ same() {
 }
 settings() {
   local file
-  for file in .zshenv .zprofile .zshrc .bash_profile .bashrc .gitconfig .ssh/config \
+  for file in .zshenv .zprofile .zshrc .bash_profile .bashrc .minttyrc .gitconfig .ssh/config \
     .config/git/ignore .config/mise/mise.lock .config/Code/User/settings.json \
     AppData/Roaming/Code/User/settings.json \
     "Library/Application Support/Code/User/settings.json"; do
     if [ -e "$HOME/$file" ]; then echo "$file $(cksum <"$HOME/$file")"; else echo "$file missing"; fi
   done
+  # Ubuntu's terminal keeps its look in the desktop's settings.
+  if command -v dconf >/dev/null; then echo "desktop $(dconf dump /org/gnome/ | cksum)"; fi
 }
 windows_path() {
   powershell.exe -NoProfile -Command "[Environment]::GetEnvironmentVariable('Path', '$1')" | tr -d '\r\n'
@@ -78,6 +80,12 @@ case "$os" in
 esac
 mkdir -p "$(dirname "$code_settings")"
 printf '{\n  // a comment\n  "files.eol": "auto",\n  "editor.fontSize": 17\n}\n' >"$code_settings"
+if [ "$os" = windows ]; then printf 'FontHeight=12\nScrollbackLines=4321\n' >"$HOME/.minttyrc"; fi
+if command -v dconf >/dev/null; then
+  profile="/org/gnome/terminal/legacy/profiles:/:$(gsettings get org.gnome.Terminal.ProfilesList default | tr -d "'")"
+  dconf write "$profile/scrollback-lines" 4321
+  dconf write "$profile/foreground-color" "'#123456'"
+fi
 before="$(settings)"
 shell_before="$(login_shell)"
 
@@ -143,6 +151,17 @@ if [ "$os" != linux ] || [ -n "${DISPLAY:-}" ]; then
   check "your own VS Code choices win" grep -q '"files.eol": "auto"' "$code_settings"
   check "VS Code's terminal gets the shared font" grep -q 'terminal.integrated.fontFamily.*JetBrainsMono' "$code_settings"
   check "VS Code's terminal gets Rex's size and colors" bash -c 'grep -q "integrated.fontSize\": 13" "$1" && grep -q "\"terminal.background\": \"#0d1117\"" "$1"' _ "$code_settings"
+fi
+if [ "$os" = windows ]; then
+  check "Git Bash's window gets Rex's colors" same \
+    "$(sed -n '/mise:dev-setup/,$p' "$HOME/.minttyrc" | grep -oE '#[0-9a-f]{6}' | sort -u)" \
+    "$(grep -oE '#[0-9a-f]{6}' "$repo/editor/terminal.json" | grep -v eff8ff | sort -u)"
+  check "its other settings stay" grep -q 'ScrollbackLines=4321' "$HOME/.minttyrc"
+fi
+if command -v dconf >/dev/null; then
+  check "Ubuntu's terminal gets Rex's font and colors" bash -c \
+    'dconf dump "$1/" | tee /dev/stderr | grep -q "JetBrainsMono Nerd Font 10" && dconf dump "$1/" | grep -q "#0d1117"' _ "$profile"
+  check "its other settings stay" same "$(dconf read "$profile/scrollback-lines")" 4321
 fi
 check "your own Git settings win" same "$(git config --global --includes pull.ff)" true
 check "shared Git settings apply" same "$(git config --global --includes fetch.prune)" true

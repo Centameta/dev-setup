@@ -1,6 +1,35 @@
-# Editor settings for Windows.
+# Editor and terminal window settings for Windows.
 [dotfiles]
 "~/AppData/Roaming/Code/User/settings.json" = { mode = "track" }
 # The terminal inside VS Code gets the shared shell, font and colors. Other settings are only filled in where you have none.
 "~/AppData/Roaming/Code/User/settings.json/dev-setup-terminal" = { source = "../editor/terminal.json", merge = true, format = "jsonc" }
 "~/AppData/Roaming/Code/User/settings.json/dev-setup" = { source = "../editor/settings.json", merge = "missing", format = "jsonc" }
+# Git Bash's own window, with the same colors as in editor/terminal.json. It counts in
+# points: 10 of them are as large as 13 on a Mac and in VS Code.
+"~/.minttyrc" = { mode = "track" }
+"~/.minttyrc/dev-setup" = { block = """
+Font=JetBrainsMono Nerd Font
+FontHeight=10
+ThemeFile=
+BackgroundColour=#0d1117
+ForegroundColour=#e6edf3
+CursorColour=#2f81f7
+HighlightBackgroundColour=#e6edf3
+HighlightForegroundColour=#0d1117
+Black=#484f58
+Red=#ff7b72
+Green=#3fb950
+Yellow=#d29922
+Blue=#58a6ff
+Magenta=#bc8cff
+Cyan=#39c5cf
+White=#b1bac4
+BoldBlack=#6e7681
+BoldRed=#ffa198
+BoldGreen=#56d364
+BoldYellow=#e3b341
+BoldBlue=#79c0ff
+BoldMagenta=#d2a8ff
+BoldCyan=#56d4dd
+BoldWhite=#ffffff
+""" }
