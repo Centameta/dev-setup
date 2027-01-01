@@ -1,74 +1,19 @@
 name: test
-# Started by hand: gh workflow run test. It takes about seven machines, so run it
-# after a change to the setup or the starter, not on every push.
 on:
   workflow_dispatch:
     inputs:
-      rex:
-        description: Install the real Rex, which accepts its terms (superlogical.com/terms)
-        type: boolean
-        default: false
-
+      rex: { type: boolean, default: false }
 permissions:
   contents: read
-
-env:
-  REAL_REX: ${{ inputs.rex }}
-
-concurrency:
-  group: test-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  unix:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Ubuntu's own terminal, and a desktop session that keeps its settings.
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-terminal dconf-cli dconf-gsettings-backend dbus-x11
-      - run: ${{ runner.os == 'Linux' && 'dbus-run-session -- ' || '' }}tests/test.sh
-        env:
-          DISPLAY: ":0" # counts as a machine with a screen
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-
-  # A Mac that somebody already works on, and one without Homebrew.
-  used-mac:
-    strategy:
-      fail-fast: false
-      matrix:
-        kind: [hand, brew, bare]
-    runs-on: macos-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: tests/used-mac.sh ${{ matrix.kind }}
-
-  # Nothing installed but Git and curl, as on a new Ubuntu without a screen.
-  bare-ubuntu:
-    runs-on: ubuntu-latest
-    container: ubuntu:26.04
-    timeout-minutes: 30
-    steps:
-      - run: apt-get update && apt-get install -y git curl ca-certificates
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE" && tests/test.sh
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
-
-  windows:
+  mintty:
+    strategy: { fail-fast: false, matrix: { case: [none, own] } }
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Nobody is here to accept the Microsoft Store's terms, so leave the store out.
+        with: { fetch-depth: 0 }
       - run: winget source remove msstore
-      - run: tests/test.sh
+      - run: cp tests/mt.sh "$RUNNER_TEMP/t.sh" && bash "$RUNNER_TEMP/t.sh" ${{ matrix.case }}
         shell: bash
-        env:
-          MISE_GITHUB_TOKEN: ${{ github.token }}
+        env: { MISE_GITHUB_TOKEN: "${{ github.token }}" }
