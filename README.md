@@ -43,9 +43,9 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 - **Search history:** `Ctrl+R`. **Find a file:** `Ctrl+T`. **Accept a grey suggestion** (macOS and Ubuntu): Right arrow.
 - **Short commands:** `gs` status, `ga` add, `gc` commit, `gd` diff, `gl` log, `gp` push, `gu` pull, `mkcd` make a folder and enter it.
 - **New project:** `new-project my-app` asks one question. Press Enter for a Rust app on your machine, with the Apache 2.0 license and checks on GitHub. Pick Custom to choose the languages, this machine or a Docker container, the license, app or library, and where the checks run.
-- **Every new project has** formatting and checks before each commit, ignore files, a README with a folder list, rules for people and agents, and the VS Code extensions to use. `mise run check` formats, finds common mistakes, checks types and runs the tests.
+- **Every new project has** formatting and checks before each commit, ignore files, a README with a folder list, a changelog, rules for people and agents, and the VS Code extensions to use. `mise run check` formats, finds common mistakes, checks types and runs the tests.
 - **Find a bug step by step:** press `F5` in VS Code on a Python, JavaScript or TypeScript file. No setup file is needed in the project.
-- **Later improvements:** `copier update` in a project brings in what changed in the starter. It shows your earlier answers, so press Enter to keep them.
+- **Later improvements:** `copier update` in a project brings in the starter's newest release. New projects start from that release too. It shows your earlier answers, so press Enter to keep them.
 
 ## Rex on each system
 
@@ -88,7 +88,7 @@ Never commit a name, email, key, token, machine address or `.env` file here. A c
 | `rules/` | Working rules for people and agents, and branch rules |
 | `tests/` | The full setup, tested on macOS, Ubuntu and Windows |
 
-[CHOICES.md](CHOICES.md) says why each tool is here and what to change to swap it.
+[CHOICES.md](CHOICES.md) says why each tool is here and what to change to swap it. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 ## License
 

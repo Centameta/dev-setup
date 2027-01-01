@@ -39,6 +39,14 @@ habit; what the owner asks for in the task wins over both.
 - Update the README when a command, setting or behaviour in it changed.
 - Keep the README's folder list right: change it in the same pull request that adds, moves or removes a top-level folder.
 
+### Versions
+
+- The version is in one file: `Cargo.toml`, `pyproject.toml` or `package.json`, or `VERSION` when there is none of these. In a project with several of them, they all carry the same number.
+- A change that someone using the project would notice adds a line under `[Unreleased]` in `CHANGELOG.md`, in the same pull request. Say what changed for them, not how. Tests, refactors and typo fixes need none.
+- A release is due 7 days after the last one if `[Unreleased]` holds anything, and at once for a security fix. The first one is due when somebody can use the project.
+- Next number while at 0.x: only `Fixed` and `Security` entries raise the last number, anything else the middle one. Start an entry with `**Breaking:**` when users must do something, and say what. Going to 1.0.0 is the owner's decision.
+- To release, open a pull request `chore: release vX.Y.Z` with the new version and a dated section in `CHANGELOG.md`. After the merge, put the annotated tag `vX.Y.Z` on that commit. Never move or reuse a tag.
+
 ### Commits and pull requests
 
 - Start the commit title with its kind: `feat:`, `fix:`, `docs:`, `refactor:`, `test:` or `chore:`.
