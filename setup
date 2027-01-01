@@ -433,6 +433,12 @@ undo() {
     cp -p "$config/local.sh" "$mine"
   fi
   run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --yes | without_local
+  # Git Bash's window joined in January 2027, so a machine set up before that has no
+  # older copy of its file. Our lines go, yours stay.
+  if grep -qs '^# >>> mise:dev-setup >>>' "$HOME/.minttyrc"; then
+    sed -i '/^# >>> mise:dev-setup >>>/,/^# <<< mise:dev-setup <<</d' "$HOME/.minttyrc"
+    [ -s "$HOME/.minttyrc" ] || rm -f "$HOME/.minttyrc"
+  fi
   if [ -n "$mine" ]; then
     mkdir -p "$config"
     mv "$mine" "$config/local.sh"
