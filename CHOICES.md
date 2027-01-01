@@ -25,6 +25,7 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 | Checks for C++ | clang-format, CMake presets, Ninja | One command builds with every warning as an error, then tests. The editor reads the same build. | `templates/starter/` |
 | Checks for Rust | rustfmt, Clippy, `cargo test` | The language's own tools, with every warning as an error. Clippy also stops `unwrap` and `panic!` outside tests, hidden errors, numbers cut short without notice, and unsafe code without a reason. | `templates/starter/` |
 | Agent rules | [AGENTS.md](https://github.com/agentsmd/agents.md) (MIT) | One file that most coding agents read. `CLAUDE.md` points to it. | `rules/agents.md` |
+| Versions | [Semantic Versioning](https://semver.org), [Keep a Changelog](https://keepachangelog.com) | One number that says whether an update is safe, and a list of changes written for people. Releases are due weekly when something changed, so nobody has to remember them. Added on January 1, 2027. | `rules/agents.md`, `templates/starter/` |
 | Testing | GitHub Actions | Clean macOS, Ubuntu and Windows machines, and Macs already in use. Started by hand after a change to the setup or the starter. | `.github/workflows/test.yml` |
 
 ## Looked at and left out
@@ -36,7 +37,8 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 - **PowerShell 7, and zsh from MSYS2, on Windows:** PowerShell worked in our tests but is a second set of commands and settings. MSYS2 is a second Unix layer beside Git Bash, with its own home folder.
 - **NixOS:** the fixed versions and the one command already make machines the same, on systems you don't have to replace.
 - **Written style rules per language:** the checks above enforce them, so nobody has to remember them. `rules/agents.md`, and `rules/rust.md` for Rust, hold only what a tool can't check.
-- **A `development` branch, change log and contributing guide in every project:** one protected `main`, small pull requests and GitHub's own release notes do the same with less to keep up.
+- **A `development` branch and contributing guide in every project:** one protected `main` and small pull requests do the same with less to keep up.
+- **release-please, release-plz, semantic-release:** they build the release from commit titles, in GitHub Actions or for one language. The rules in `rules/agents.md` work in every language and without Actions.
 - **A plugin manager, Oh My Zsh:** too much for two plugins.
 - **A password store (fnox, SOPS):** add one to a project when it first has a secret to share.
 - **Extras such as zoxide, bat, eza, delta:** nice, not needed for the same flow. Add your own with `mise use -g`.
