@@ -142,9 +142,7 @@ if [ "$os" != linux ] || [ -n "${DISPLAY:-}" ]; then
   check "your own VS Code settings stay" grep -q 'a comment' "$code_settings"
   check "your own VS Code choices win" grep -q '"files.eol": "auto"' "$code_settings"
   check "VS Code's terminal gets the shared font" grep -q 'terminal.integrated.fontFamily.*JetBrainsMono' "$code_settings"
-  check "VS Code's terminal and Rex's theme use the same colors" same \
-    "$(grep -oE '"terminal[^"]*": "#[0-9a-f]{6}"' "$code_settings" | grep -oE '#[0-9a-f]{6}' | sort -u)" \
-    "$(grep -oE '#[0-9a-f]{6}' "$repo/terminal/catppuccin-mocha" | sort -u)"
+  check "VS Code's terminal gets Rex's size and colors" bash -c 'grep -q "integrated.fontSize\": 13" "$1" && grep -q "\"terminal.background\": \"#0d1117\"" "$1"' _ "$code_settings"
 fi
 check "your own Git settings win" same "$(git config --global --includes pull.ff)" true
 check "shared Git settings apply" same "$(git config --global --includes fetch.prune)" true

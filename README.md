@@ -59,8 +59,8 @@ Rex keeps its looks in the app, not in a file, so set these once in each Rex win
 
 | Setting | Value |
 | --- | --- |
-| Terminal font, size | `JetBrainsMono Nerd Font`, 14 |
-| Themes > Import Theme (Mac) | the file `terminal/catppuccin-mocha` in this repo, then choose it for Dark Mode |
+| Terminal font, size | `JetBrainsMono Nerd Font`, 13 |
+| Themes > Dark Mode | `Merino Dark`, one of Rex's own themes |
 | Shells > Startup Command (Windows) | `"C:\Program Files\Git\bin\bash.exe" -l -i`, or the path that the setup prints at the end |
 
 Your own shortcuts go in `~/.config/rex/init.lua`, or `%AppData%\rex\init.lua` on Windows. The setup never touches that file.
@@ -82,7 +82,7 @@ Never commit a name, email, key, token, machine address or `.env` file here. A c
 | Folder | Holds |
 | --- | --- |
 | `machines/` | Apps, tools and languages for each system |
-| `terminal/` | Prompt, zsh, bash and Git settings, and the colors for Rex |
+| `terminal/` | Prompt, zsh, bash and Git settings |
 | `editor/` | VS Code settings and extensions |
 | `templates/` | The starter for new projects |
 | `rules/` | Working rules for people and agents, and branch rules |
