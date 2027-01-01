@@ -29,7 +29,7 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 | --- | --- |
 | `./setup` | Shows the plan, asks, then sets up. Safe to run again. |
 | `./setup preview` | Shows the plan and changes nothing. |
-| `./setup undo` | Puts your settings files, login shell and `Ctrl+Alt+T` back as they were. Installed apps and tools stay. |
+| `./setup undo` | Puts your settings files and login shell back as they were. Installed apps and tools stay. |
 | `./setup update` | Gets the newest version of this repo and sets up again. |
 
 - **Your old shell files** (zsh, or bash on Windows) start fresh, because leftovers are the usual reason two machines behave differently. Copies go to `~/.local/share/dev-setup/previous`. The preview lists what the old lines set, without their values. Copy what you still need into `~/.config/dev-setup/local.sh`, or use `./setup --keep` to keep all of it.
@@ -38,14 +38,32 @@ The setup shows its plan and asks before it changes anything. It asks for your G
 
 ## Every day
 
-- **Terminal:** open Zellij from your apps, or with `Ctrl+Alt+T` on Ubuntu. On a Mac, press `Cmd+Space` and type `Zellij`. Press `Ctrl+g`, then follow the hints at the bottom for tabs, panes and sessions.
-- **VS Code's terminal** looks and works the same. Zellij doesn't start in it by itself, because VS Code has its own tabs and panes. Type `zellij` there to open a session.
+- **Terminal:** [Rex](https://www.superlogical.com/rex/docs). Sessions keep running when you close its window, on your own machine and on others you open over SSH. See [Rex on each system](#rex-on-each-system).
+- **VS Code's terminal** has the same shell, prompt, font and colors. Rex's sessions open only in Rex's own window.
 - **Search history:** `Ctrl+R`. **Find a file:** `Ctrl+T`. **Accept a grey suggestion** (macOS and Ubuntu): Right arrow.
 - **Short commands:** `gs` status, `ga` add, `gc` commit, `gd` diff, `gl` log, `gp` push, `gu` pull, `mkcd` make a folder and enter it.
 - **New project:** `new-project my-app` asks one question. Press Enter for a Rust app on your machine, with the Apache 2.0 license and checks on GitHub. Pick Custom to choose the languages, this machine or a Docker container, the license, app or library, and where the checks run.
 - **Every new project has** formatting and checks before each commit, ignore files, a README with a folder list, rules for people and agents, and the VS Code extensions to use. `mise run check` formats, finds common mistakes, checks types and runs the tests.
 - **Find a bug step by step:** press `F5` in VS Code on a Python, JavaScript or TypeScript file. No setup file is needed in the project.
 - **Later improvements:** `copier update` in a project brings in what changed in the starter. It shows your earlier answers, so press Enter to keep them.
+
+## Rex on each system
+
+Rex is free and needs no account, but it isn't open source. Installing it accepts [its terms](https://www.superlogical.com/terms).
+
+- **macOS 15 or newer:** the setup installs the app, or keeps the one you have.
+- **Ubuntu:** the setup installs Rex's server. There is no Rex window for Linux yet, so `Ctrl+Alt+T` opens Ubuntu's own terminal, with the same shell and prompt. To work on this machine from Rex on a Mac, choose **Add Remote Host** there and enter `ssh://you@machine`. Run `loginctl enable-linger` once on Ubuntu, so sessions stay when you log out.
+- **Windows:** the app is a beta that you download yourself, after signing in with Discord on [Rex's installation page](https://www.superlogical.com/rex/docs/installation). Until then, Git Bash opens in its own window.
+
+Rex keeps its looks in the app, not in a file, so set these once in each Rex window:
+
+| Setting | Value |
+| --- | --- |
+| Terminal font, size | `JetBrainsMono Nerd Font`, 14 |
+| Themes > Import Theme (Mac) | the file `terminal/catppuccin-mocha` in this repo, then choose it for Dark Mode |
+| Shells > Startup Command (Windows) | `"C:\Program Files\Git\bin\bash.exe" -l -i`, or the path that the setup prints at the end |
+
+Your own shortcuts go in `~/.config/rex/init.lua`, or `%AppData%\rex\init.lua` on Windows. The setup never touches that file.
 
 ## Make it yours
 
@@ -64,7 +82,7 @@ Never commit a name, email, key, token, machine address or `.env` file here. A c
 | Folder | Holds |
 | --- | --- |
 | `machines/` | Apps, tools and languages for each system |
-| `terminal/` | Prompt, zsh, bash, Zellij and Git settings |
+| `terminal/` | Prompt, zsh, bash and Git settings, and the colors for Rex |
 | `editor/` | VS Code settings and extensions |
 | `templates/` | The starter for new projects |
 | `rules/` | Working rules for people and agents, and branch rules |

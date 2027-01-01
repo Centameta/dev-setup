@@ -3,9 +3,17 @@ name: test
 # after a change to the setup or the starter, not on every push.
 on:
   workflow_dispatch:
+    inputs:
+      rex:
+        description: Install the real Rex, which accepts its terms (superlogical.com/terms)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+env:
+  REAL_REX: ${{ inputs.rex }}
 
 concurrency:
   group: test-${{ github.ref }}

@@ -113,6 +113,34 @@ has_font() {
   done
   return 1
 }
+# Rex is the terminal. Its window exists for macOS, and as a beta for Windows that
+# only you can download. On Linux it is a server that Rex on another machine opens.
+# Ubuntu has another tool called rex. That one calls itself (R)?ex.
+rex_terms=https://www.superlogical.com/terms
+has_rex() {
+  if [ "$os" = macos ]; then
+    [ -d "/Applications/Rex.app" ] || [ -d "$HOME/Applications/Rex.app" ]
+  else
+    command -v rex >/dev/null && [[ "$(rex -v 2>&1 || true)" != *"(R)?ex"* ]]
+  fi
+}
+rex=none
+if [ "$os" != windows ]; then
+  if has_rex; then
+    rex=there
+  elif [ "$os" = linux ]; then
+    rex=install
+  elif [ "$desktop" = 1 ]; then
+    if [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 15 ]; then rex=install; else rex=too-old; fi
+  fi
+fi
+if [ "$rex" = install ] && [ "$os" = macos ]; then parts="$parts,rex-macos"; fi
+install_rex() {
+  local script="$HOME/.cache/dev-setup/rex-install.sh"
+  # Their script adds Rex's own package source, so updates come with the system's.
+  curl -fsSL --retry 3 -o "$script" https://pkgs.superlogical.com/rex/install.sh && sh "$script"
+}
+
 if [ "$desktop" = 1 ]; then
   parts="$parts,desktop-$os"
   code="$(find_code)"
@@ -237,36 +265,39 @@ linked_files() {
   done
 }
 
-# What Ctrl+Alt+T opens on Ubuntu's desktop (GNOME). Other desktops have no such setting.
+# Until January 2027 this setup used Zellij. What follows takes it off a machine that
+# still has it: the app, our settings file, the program, and the Ctrl+Alt+T key.
 terminal_key=org.gnome.desktop.default-applications.terminal
-has_terminal_key() {
-  [ "$os" = linux ] && command -v gsettings >/dev/null &&
-    gsettings get org.gnome.settings-daemon.plugins.media-keys terminal >/dev/null 2>&1 &&
-    gsettings get "$terminal_key" exec >/dev/null 2>&1
-}
-# The same command as Zellij's entry in your apps, which stays right after updates.
-zellij_window() {
-  sed -n 's/^Exec=//p' "$HOME/.local/share/applications/dev.zellij.Zellij.desktop" 2>/dev/null | head -n 1
-}
-set_terminal_key() {
-  local window name
-  has_terminal_key || return 0
-  window="$(zellij_window)"
-  [ -n "$window" ] || return 0
-  if [ ! -f "$state/terminal-exec" ]; then
-    for name in exec exec-arg; do gsettings get "$terminal_key" "$name" >"$state/terminal-$name"; done
+zellij_settings="$HOME/.config/zellij/config.kdl"
+if [ "$os" = windows ]; then zellij_settings="$HOME/AppData/Roaming/Zellij/config/config.kdl"; fi
+our_zellij_settings() { grep -qs '^// Zellij: the terminal window, tabs, panes and sessions, the same' "$zellij_settings"; }
+zellij_version=0.46.2
+has_zellij() { [ -f "$state/terminal-exec" ] || our_zellij_settings; }
+# The program stays if you asked mise for it yourself.
+leave_zellij() {
+  has_zellij || return 0
+  undo_terminal_key
+  local folder program
+  folder="$(run_mise where "zellij@$zellij_version" 2>/dev/null || true)"
+  if [ -n "$folder" ] && ! grep -qs zellij "$HOME/.config/mise/config.toml"; then
+    if [ "$os" = windows ]; then folder="$(cygpath "$folder")"; fi
+    program="$(find "$folder" -type f -name "zellij$exe" | head -n 1)"
+    "$program" setup --uninstall-desktop-entry >/dev/null 2>&1 || true
+    run_mise uninstall "zellij@$zellij_version" >/dev/null 2>&1 || {
+      say "Zellij is still open. Close it, then run ./setup again to remove it."
+      return 0
+    }
   fi
-  gsettings set "$terminal_key" exec "'$window'" 2>/dev/null || true
-  gsettings set "$terminal_key" exec-arg "'-e'" 2>/dev/null || true
-  # Without a desktop session gsettings can fail and still report success.
-  [ "$(gsettings get "$terminal_key" exec)" = "'$window'" ] ||
-    say "Couldn't make Ctrl+Alt+T open Zellij. Run ./setup again on the machine's own screen."
+  if our_zellij_settings; then
+    rm -f "$zellij_settings"
+    rmdir "${zellij_settings%/*}" 2>/dev/null || true
+  fi
 }
 undo_terminal_key() {
   local name old
   [ -f "$state/terminal-exec" ] || return 0
   # Leave it alone if you chose another terminal since.
-  if has_terminal_key && [[ "$(gsettings get "$terminal_key" exec)" == *"/zellij terminal'" ]]; then
+  if [[ "$(gsettings get "$terminal_key" exec 2>/dev/null)" == *"/zellij terminal'" ]]; then
     for name in exec exec-arg; do
       old="$(cat "$state/terminal-$name")"
       if [ "$old" = "$(GSETTINGS_BACKEND=memory gsettings get "$terminal_key" "$name")" ]; then
@@ -276,7 +307,9 @@ undo_terminal_key() {
       fi
     done
     if [ "$(gsettings get "$terminal_key" exec)" != "$(cat "$state/terminal-exec")" ]; then
-      say "Couldn't put Ctrl+Alt+T back. Run this on the machine's own screen: gsettings reset $terminal_key exec"
+      # Without a desktop session gsettings can fail and still report success.
+      say "Couldn't put Ctrl+Alt+T back. Run this again on the machine's own screen."
+      return 0
     fi
   fi
   rm -f "$state/terminal-exec" "$state/terminal-exec-arg"
@@ -291,8 +324,7 @@ undo() {
   say "These settings files go back to how they were before the first setup:"
   run_mise dot rollback --to "$(cat "$state/checkpoint")" --all --force --dry-run | without_local
   confirm "Undo the setup?"
-  undo_terminal_key
-  run_mise exec -- zellij setup --uninstall-desktop-entry >/dev/null 2>&1 || true
+  leave_zellij
   # local.sh is yours and may be newer than the first setup, so it stays.
   local mine=""
   if [ -f "$config/local.sh" ]; then
@@ -381,8 +413,15 @@ linked="$(linked_files)"
 say "The plan:"
 if [ "$desktop" = 1 ]; then
   if [ -n "$code" ]; then say "keep the VS Code you have, only its settings and extensions change"; fi
-  if [ "$os" = macos ]; then say "add the Zellij app to ~/Applications"; else say "add Zellij to your apps"; fi
-  if has_terminal_key; then say "make Ctrl+Alt+T open Zellij"; fi
+fi
+case "$rex" in
+  there) say "keep the Rex you have" ;;
+  install) say "install Rex, the terminal. It isn't open source, and installing it accepts its terms: $rex_terms" ;;
+  too-old) say "leave Rex out, because it needs macOS 15 or newer" ;;
+esac
+if has_zellij; then
+  say "remove Zellij, which this setup used before Rex. Finish what is open in it first"
+  if [ -f "$state/terminal-exec" ]; then say "put Ctrl+Alt+T back to $(cat "$state/terminal-exec")"; fi
 fi
 if [ -n "$linked" ]; then
   # mise doesn't write through links, so it can't preview these files either.
@@ -434,6 +473,10 @@ if ! run_mise bootstrap --yes; then
   die "a step failed, see above. Run ./setup again to continue, or ./setup undo to go back."
 fi
 if [ "$os" = windows ]; then windows_path add; fi
+if [ "$rex" = install ] && [ "$os" = linux ]; then
+  install_rex || die "Rex didn't install, see above. Run ./setup again to continue, or ./setup undo to go back."
+fi
+leave_zellij
 
 # Where new-project copies from. Leave out a sign-in that the address may hold,
 # because new projects write this address down.
@@ -451,9 +494,6 @@ if [ "$yes" = 0 ]; then
 fi
 
 if [ "$desktop" = 1 ]; then
-  run_mise exec -- zellij setup --install-desktop-entry ||
-    say "Couldn't add Zellij to your apps. Start it with: zellij terminal"
-  set_terminal_key
   code="$(find_code)"
   if [ -n "$code" ]; then
     while read -r extension; do
@@ -464,5 +504,13 @@ if [ "$desktop" = 1 ]; then
 fi
 
 say ""
-say "Done. Open Zellij from your apps, or open a new terminal."
+if [ "$os" = macos ]; then
+  say "Done. Open Rex from your apps, or open a new terminal."
+elif [ "$os" = linux ]; then
+  say "Done. Open a new terminal. To work here from Rex on another machine, choose Add Remote Host there."
+else
+  say "Done. Open a new terminal. In Rex, set Settings > Shells > Startup Command to:"
+  say "  \"$(cygpath -w "$DEV_SETUP_BASH")\" -l -i"
+fi
+say "The README lists Rex's few settings that only its own window can change."
 say "Sign in to GitHub once with: gh auth login"

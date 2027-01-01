@@ -4,6 +4,6 @@
 "~/.config/mise/mise.lock" = { mode = "track" }
 "~/.config/mise/locks" = { mode = "track" }
 "~/.bashrc" = { mode = "track" }
-"~/AppData/Roaming/Zellij/config/config.kdl" = { mode = "track" }
+"~/AppData/Roaming/Zellij/config/config.kdl" = { mode = "track" } # from before Rex, so undo still works
 "~/.bash_profile/dev-setup" = { block = 'if [ -r ~/.bashrc ]; then source ~/.bashrc; fi' }
 "~/.bashrc/dev-setup" = { block = 'source ~/.config/dev-setup/shell.bash' }

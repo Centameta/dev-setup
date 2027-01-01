@@ -37,7 +37,7 @@ same() {
 settings() {
   local file
   for file in .zshenv .zprofile .zshrc .bash_profile .bashrc .gitconfig .ssh/config \
-    .config/git/ignore .config/mise/mise.lock .config/zellij/config.kdl .config/Code/User/settings.json AppData/Roaming/Zellij/config/config.kdl \
+    .config/git/ignore .config/mise/mise.lock .config/Code/User/settings.json \
     AppData/Roaming/Code/User/settings.json \
     "Library/Application Support/Code/User/settings.json"; do
     if [ -e "$HOME/$file" ]; then echo "$file $(cksum <"$HOME/$file")"; else echo "$file missing"; fi
@@ -89,11 +89,26 @@ if [ "$os" != windows ]; then
   before="$(settings)"
 fi
 
+# Installing Rex accepts its terms, so a test does that only when a person asks for
+# it: gh workflow run test -f rex=true. Otherwise a stand-in says Rex is there.
+if [ "${REAL_REX:-}" != true ]; then
+  case "$os" in
+    macos) mkdir -p "$HOME/Applications/Rex.app" ;;
+    linux)
+      mkdir -p "$HOME/.local/bin"
+      printf '#!/bin/sh\necho stand-in\n' >"$HOME/.local/bin/rex"
+      chmod +x "$HOME/.local/bin/rex"
+      export PATH="$HOME/.local/bin:$PATH"
+      ;;
+  esac
+  [ "$os" = windows ] || check "a Rex that is there stays" bash -c "./setup preview | grep -q 'keep the Rex you have'"
+fi
+
 ./setup preview
 check "preview changes nothing" same "$(settings)" "$before"
 
 ./setup --yes "$@"
-check "tools work in a new terminal" in_shell 'set -e; for t in mise starship zellij fzf rg fd jq gh uv copier prek betterleaks node python cargo; do command -v $t; $t --version >/dev/null; done'
+check "tools work in a new terminal" in_shell 'set -e; for t in mise starship fzf rg fd jq gh uv copier prek betterleaks node python cargo; do command -v $t; $t --version >/dev/null; done'
 check "tools come from this setup" in_shell '[[ "$(command -v node)" == *mise* && "$(node --version)" == v26* ]]'
 check "no tool is missing" in_shell 'cd && out="$(mise ls --missing 2>&1)" && echo "$out" && [ -z "$out" ]'
 check "aliases work" in_shell '[[ "$(alias gl)" == *--graph* ]]'
@@ -101,37 +116,35 @@ check "aliases work" in_shell '[[ "$(alias gl)" == *--graph* ]]'
 check "prompt shows the folder" in_shell 'cd ~/.config && starship prompt | grep -q config'
 check "prompt hides the machine name here" in_shell "machine=$machine; "'! starship prompt | grep -q "$machine"'
 check "prompt shows the machine name over SSH" in_shell "machine=$machine; "'SSH_CONNECTION="a b c d" starship prompt | grep -q "$machine"'
-check "Zellij accepts its settings" in_shell 'out="$(zellij setup --check)"; echo "$out"; ! grep -qi "error" <<<"$out" && grep -q "Well defined" <<<"$out"'
-check "Zellij asks nothing on its first start" in_shell '
-  export ZELLIJ_DESKTOP_INTEGRATION=on
-  zellij attach --create-background first
-  sleep 5
-  out="$(zellij --session first action dump-layout)"
-  zellij kill-session first
-  echo "$out"
-  grep -q "^layout" <<<"$out" && ! grep -q is_setup_wizard <<<"$out"'
-check "a Zellij pane opens the right shell" in_shell '
-  out="$HOME/dev-setup-pane"
-  zellij attach --create-background test
-  for i in 1 2 3 4 5 6; do
-    sleep 2
-    zellij --session test action write-chars --pane-id terminal_0 "echo \"\${ZSH_VERSION:+zsh}\${BASH_VERSION:+bash} \$STARSHIP_SHELL\" >~/dev-setup-pane"
-    zellij --session test action write --pane-id terminal_0 13
-    sleep 1
-    [ -s "$out" ] && break
-  done
-  cat "$out"
-  zellij kill-session test
-  if [ -n "${ZSH_VERSION:-}" ]; then shell=zsh; else shell=bash; fi
-  grep -qx "$shell $shell" "$out" && rm "$out"'
+if [ "${REAL_REX:-}" = true ]; then
+  case "$os" in
+    macos) check "Rex is in your apps" test -d /Applications/Rex.app -o -d "$HOME/Applications/Rex.app" ;;
+    linux)
+      check "Rex is installed" in_shell 'rex version && ! rex -v 2>&1 | grep -qF "(R)?ex"'
+      check "a Rex session opens zsh" in_shell '
+        out="$HOME/dev-setup-pane"
+        session="$(rex new test)"
+        for i in 1 2 3 4 5 6; do
+          sleep 2
+          rex send "echo \"\${ZSH_VERSION:+zsh} \$STARSHIP_SHELL\" >~/dev-setup-pane" || true
+          rex send-key enter || true
+          sleep 1
+          [ -s "$out" ] && break
+        done
+        cat "$out"
+        rex kill "$session"
+        grep -qx "zsh zsh" "$out" && rm "$out"'
+      ;;
+  esac
+fi
 check "old shell lines are set aside" in_shell "[ -z \"\${OLD_SETTING:-}\" ] && grep -q OLD_SETTING ~/.local/share/dev-setup/previous/$rc"
 if [ "$os" != linux ] || [ -n "${DISPLAY:-}" ]; then
   check "your own VS Code settings stay" grep -q 'a comment' "$code_settings"
   check "your own VS Code choices win" grep -q '"files.eol": "auto"' "$code_settings"
   check "VS Code's terminal gets the shared font" grep -q 'terminal.integrated.fontFamily.*JetBrainsMono' "$code_settings"
-  check "VS Code's terminal and Zellij use the same colors" same \
+  check "VS Code's terminal and Rex's theme use the same colors" same \
     "$(grep -oE '"terminal[^"]*": "#[0-9a-f]{6}"' "$code_settings" | grep -oE '#[0-9a-f]{6}' | sort -u)" \
-    "$(grep -oE '#[0-9a-f]{6}' "$repo/terminal/zellij.kdl" | sort -u)"
+    "$(grep -oE '#[0-9a-f]{6}' "$repo/terminal/catppuccin-mocha" | sort -u)"
 fi
 check "your own Git settings win" same "$(git config --global --includes pull.ff)" true
 check "shared Git settings apply" same "$(git config --global --includes fetch.prune)" true
@@ -142,8 +155,6 @@ check "new projects don't learn a sign-in" bash -c '! grep -q @ "$HOME/.config/d
 after="$(settings)"
 echo 'export ADDED_LATER=1' >>"$HOME/$rc"
 with_line="$(settings)"
-# Zellij's own settings screen can rewrite its file. The next run puts ours back.
-in_shell 'zellij setup --keybinding-preset default'
 second="$(./setup --yes "$@" 2>&1)" || {
   echo "$second"
   exit 1
@@ -205,7 +216,6 @@ if [ "$os" != windows ]; then
 fi
 check "undo puts every settings file back" same "$(settings)" "$before"
 check "undo puts the login shell and Path back" same "$(login_shell)" "$shell_before"
-check "undo removes the Zellij app" test ! -e "$HOME/Applications/Zellij.app"
 check "undo removes the shared settings" test ! -e "$HOME/.config/dev-setup/shell.zsh"
 
 exit "$failed"

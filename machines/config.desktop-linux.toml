@@ -1,6 +1,6 @@
 # Editor settings for Ubuntu with a screen. Left out on servers.
 [dotfiles]
 "~/.config/Code/User/settings.json" = { mode = "track" }
-# The terminal inside VS Code matches Zellij. Other settings are only filled in where you have none.
+# The terminal inside VS Code gets the shared shell, font and colors. Other settings are only filled in where you have none.
 "~/.config/Code/User/settings.json/dev-setup-terminal" = { source = "../editor/terminal.json", merge = true, format = "jsonc" }
 "~/.config/Code/User/settings.json/dev-setup" = { source = "../editor/settings.json", merge = "missing", format = "jsonc" }

@@ -2,7 +2,6 @@
 # mise.lock holds the exact download and checksum for each system.
 [tools]
 starship = "1.28.1"   # prompt
-zellij = "0.46.2"     # terminal window, tabs, panes and sessions
 fzf = "0.77.0"        # fuzzy search, also behind Ctrl+R
 ripgrep = "16.0.0"    # fast text search
 fd = "10.5.2"         # fast file search

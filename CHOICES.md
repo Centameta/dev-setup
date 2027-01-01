@@ -1,6 +1,6 @@
 # Choices
 
-One line of reason for each piece, checked on each project's own pages on December 30, 2026. Each one can be swapped by changing the file named last.
+One line of reason for each piece, checked on each project's own pages on December 30, 2026, and for Rex on January 1, 2027. Each one can be swapped by changing the file named last.
 
 | Piece | Pick | Why | Change it in |
 | --- | --- | --- | --- |
@@ -10,10 +10,10 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 | Shell | zsh on macOS and Ubuntu, [Git Bash](https://gitforwindows.org) (GPL) on Windows | Git Bash comes with Git and runs the same commands. zsh has no native Windows version. Both read one shared file. Nothing else in this repo depends on the shell. | `terminal/common.sh`, `terminal/shell.zsh`, `terminal/shell.bash` |
 | Shell plugins | [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) (MIT), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) (BSD) | Two plugins fixed to one commit need no plugin manager. Git Bash goes without them. | `machines/config.toml` |
 | Prompt | [Starship](https://github.com/starship/starship) (ISC) | One settings file for every shell and system, good defaults, shows the machine name over SSH. | `terminal/starship.toml` |
-| Terminal window and sessions | [Zellij](https://github.com/zellij-org/zellij) (MIT) | The only one we found that is both, on all three systems, with one settings file. Its own window is new (November 2026), and it also runs inside any other terminal. | `terminal/zellij.kdl` |
-| Colors | [Catppuccin Mocha](https://github.com/catppuccin/catppuccin) (MIT) | One dark set, built into Zellij, written once more for VS Code's terminal. | `terminal/zellij.kdl`, `editor/terminal.json` |
+| Terminal window and sessions | [Rex](https://www.superlogical.com/rex) (free, closed source) | Chosen on January 1, 2027, after using it: a native window, and sessions that keep running and open from another machine over SSH. What it costs: it isn't open source, its window exists for macOS and as a Windows beta but not for Linux yet, and its font and colors can't be set from a file. | `setup`, `machines/config.rex-macos.toml` |
+| Colors | [Catppuccin Mocha](https://github.com/catppuccin/catppuccin) (MIT) | One dark set, written for VS Code's terminal and as a theme that Rex can import. | `editor/terminal.json`, `terminal/catppuccin-mocha` |
 | Font | [JetBrains Mono Nerd Font](https://github.com/ryanoasis/nerd-fonts) (OFL) | Clear for code and has the icons some tools draw. | `machines/config.font-*.toml` |
-| Editor | VS Code | Runs everywhere, and its remote, Python and C++ extensions have no full open source match. The source is MIT, Microsoft's download has its own license; VSCodium is the open build. Its terminal gets the same shell, prompt, font and colors as Zellij. | `machines/config.vscode-*.toml`, `machines/config.desktop-*.toml`, `editor/` |
+| Editor | VS Code | Runs everywhere, and its remote, Python and C++ extensions have no full open source match. The source is MIT, Microsoft's download has its own license; VSCodium is the open build. Its terminal gets the same shell, prompt, font and colors as Rex. | `machines/config.vscode-*.toml`, `machines/config.desktop-*.toml`, `editor/` |
 | Git and SSH | Plain settings files | A few safe defaults. Your own settings win. `gh auth login` sets up the sign-in. | `terminal/gitconfig` |
 | Secrets | `.env` ignored everywhere, [Betterleaks](https://github.com/betterleaks/betterleaks) (MIT) | Gitleaks' own author moved work there and only fixes security problems in Gitleaks. | `templates/starter/` |
 | Checks before commits | [prek](https://github.com/j178/prek) (MIT) | One fast file that reads the common pre-commit format, so its many ready checks work. | `templates/starter/` |
@@ -30,6 +30,7 @@ One line of reason for each piece, checked on each project's own pages on Decemb
 ## Looked at and left out
 
 - **chezmoi, Nix, Ansible:** good at one part each. mise covers the parts we need with one file format, and Nix has no native Windows.
+- **Zellij:** our pick until January 2027. It is open source, runs on all three systems and reads one settings file, so it is the way back if Rex doesn't work out. `./setup` removes it from machines that have it.
 - **Ghostty, WezTerm, tmux, psmux:** Ghostty has no Windows version, WezTerm's last stable release is from February 2024, tmux has no native Windows, and psmux is Windows only.
 - **Oh My Posh:** as capable as Starship. Starship needs less configuration for the same prompt.
 - **PowerShell 7, and zsh from MSYS2, on Windows:** PowerShell worked in our tests but is a second set of commands and settings. MSYS2 is a second Unix layer beside Git Bash, with its own home folder.

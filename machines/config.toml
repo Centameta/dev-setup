@@ -86,13 +86,3 @@ variants = [{ os = "macos" }, { os = "linux" }]
 source = "../terminal/shell.bash"
 mode = "copy"
 variants = [{ os = "windows" }]
-
-# Zellij reads its settings from a different folder on Windows.
-[dotfiles."~/.config/zellij/config.kdl"]
-source = "../terminal/zellij.kdl"
-mode = "template"
-variants = [
-  { os = "macos" },
-  { os = "linux" },
-  { os = "windows", target = "~/AppData/Roaming/Zellij/config/config.kdl" },
-]

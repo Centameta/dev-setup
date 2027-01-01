@@ -65,6 +65,12 @@ if [ "$kind" != bare ]; then
   echo "VS Code $(echo "$app_before" | head -n 1) is open as process $pid_before"
 fi
 
+# Installing Rex accepts its terms, so that happens only with REAL_REX=true.
+rex_plan="install Rex"
+if [ "${REAL_REX:-}" != true ]; then
+  mkdir -p /Applications/Rex.app
+  rex_plan="keep the Rex you have"
+fi
 mkdir -p "$HOME/.nvm" "$HOME/.ssh" "$HOME/.config/git" "$HOME/Library/Application Support/Code/User"
 echo 'nvm() { echo "own nvm"; }' >"$HOME/.nvm/nvm.sh"
 mkdir -p "$HOME/.cargo/bin"
@@ -111,7 +117,7 @@ check "preview changes nothing" same "$(files_now)" "$before"
 check "preview shows no warnings" bash -c '! grep -iE "warn|error|not trusted" "$1"' _ "$out/preview"
 check "preview shows no values" bash -c '! grep "do-not-print" "$1"' _ "$out/preview"
 for text in "sets COMPANY_TOKEN" "sets OPENAI_API_KEY" "sets up nvm" "sets up pyenv" "sets up conda" "sets up cargo" \
-  "sets up brew" "changes PATH" "aliases: deploy" "Zellij app"; do
+  "sets up brew" "changes PATH" "aliases: deploy" "$rex_plan"; do
   check "preview says: $text" grep -q "$text" "$out/preview"
 done
 if [ "$kind" != bare ]; then
@@ -132,7 +138,7 @@ fi
 check "VS Code's signature is good" codesign --verify --deep "$app"
 "$app/Contents/Resources/app/bin/code" --list-extensions >"$out/extensions"
 check "VS Code has the extensions" bash -c 'for e in $(cat editor/extensions.txt); do grep -qix "$e" "$1" || { echo "$e is missing"; exit 1; }; done' _ "$out/extensions"
-check "the tools work" in_shell 'set -e; for t in mise starship zellij fzf rg fd jq gh uv copier prek betterleaks node python cargo; do command -v $t; $t --version >/dev/null; done'
+check "the tools work" in_shell 'set -e; for t in mise starship fzf rg fd jq gh uv copier prek betterleaks node python cargo; do command -v $t; $t --version >/dev/null; done'
 check "no tool is missing" in_shell 'cd && [ -z "$(mise ls --missing 2>&1)" ]'
 check "old lines are off" in_shell '[ -z "${COMPANY_TOKEN:-}${OPENAI_API_KEY:-}${NVM_DIR:-}" ]'
 check "old lines can be found" bash -c 'cd ~/.local/share/dev-setup/previous && grep -q do-not-print-1 .zshenv && grep -q do-not-print-2 .zprofile && grep -q do-not-print-3 .zshrc'
@@ -151,11 +157,11 @@ check "SSH file keeps its permissions" same "$(stat -f %Lp "$HOME/.ssh/config")"
 check "your VS Code settings stay" bash -c 'f="$HOME/Library/Application Support/Code/User/settings.json"; grep -q "// mine" "$f" && grep -q "\"editor.fontSize\": 17" "$f" && grep -q "\"workbench.colorTheme\": \"Mine\"" "$f"'
 
 echo "== look"
-check "Zellij is in your apps" test -d "$HOME/Applications/Zellij.app"
-open -a Zellij || open "$HOME/Applications/Zellij.app"
-sleep 12
-check "the Zellij app opens" pgrep -fl zellij
-cat >"$out/windows.swift" <<'TEXT'
+if [ "${REAL_REX:-}" = true ]; then
+  open -a Rex
+  sleep 12
+  check "the Rex app opens" pgrep -fl Rex.app
+  cat >"$out/windows.swift" <<'TEXT'
 import CoreGraphics
 let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
 for w in all where (w["kCGWindowLayer"] as! Int) == 0 {
@@ -163,9 +169,10 @@ for w in all where (w["kCGWindowLayer"] as! Int) == 0 {
   print(w["kCGWindowOwnerName"]!, size["Width"]!, size["Height"]!)
 }
 TEXT
-swift "$out/windows.swift" >"$out/windows" 2>&1 || true
-cat "$out/windows"
-check "a Zellij window is on the screen" grep -qi zellij "$out/windows"
+  swift "$out/windows.swift" >"$out/windows" 2>&1 || true
+  cat "$out/windows"
+  check "a Rex window is on the screen" grep -q "^Rex" "$out/windows"
+fi
 
 echo "== second run"
 after="$(files_now)"
